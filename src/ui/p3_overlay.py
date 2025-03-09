@@ -12,6 +12,18 @@ class P3Overlay(QWidget):
         self.triangle_positions = {} # Store triangle positions per button
         self.hovered_button = None # Track which button is hovered
 
+        # Scaling factor for text (default = 1.0, grows on paint)
+        self._text_scale = 1.0
+
+        # Animation for text scaling effect
+        self.text_animation = QPropertyAnimation(self, b"text_scale")
+        self.text_animation.setDuration(75)
+        self.text_animation.setKeyValueAt(0, 1/1.3)
+        self.text_animation.setKeyValueAt(0.5, 1.2)
+        self.text_animation.setKeyValueAt(1, 1)
+        self.text_animation.setEasingCurve(QEasingCurve.InOutQuad)
+        self.text_animation.setLoopCount(1)
+
         # Scaling factor for back triangle (default = 1.0, grows on hover)
         self._back_triangle_scale = 1.0
 
@@ -33,14 +45,26 @@ class P3Overlay(QWidget):
         """Update the hovered button and trigger animation if needed."""
         if button != self.hovered_button:
             self.hovered_button = button
-            if button: # If a button is hovered, start pulsing animation
+            if button: # If a button is hovered, start animations
                 self.pulse_timer.start()
                 self.pulse_animation.start()
-            else: # Stop pulsing and reset size when hover ends
+                self.text_animation.start()
+            else: # Stop animations and reset size when hover ends
                 self.pulse_timer.stop()
                 self.pulse_animation.stop()
                 self._back_triangle_scale = 1.0
+                self.text_animation.stop()
+                self._text_scale = 1.0
             self.update()
+
+    def get_text_scale(self):
+        return self._text_scale
+
+    def set_text_scale(self, value):
+        self._text_scale = value
+        self.update()
+
+    text_scale = Property(float, get_text_scale, set_text_scale)
 
     def get_back_triangle_scale(self):
         return self._back_triangle_scale
@@ -151,7 +175,7 @@ class P3Overlay(QWidget):
 
         #Draw large text
         enlarged_font = QFont(self.hovered_button.font)  
-        enlarged_font.setPointSize(self.hovered_button.hover_font_size)
+        enlarged_font.setPointSize(self.hovered_button.hover_font_size * self._text_scale)  # Apply text scale factor
 
         painter.setFont(enlarged_font)
         painter.setPen(QColor(0, 0, 0))

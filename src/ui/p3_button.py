@@ -1,6 +1,6 @@
 from PySide6.QtWidgets import QPushButton, QGraphicsOpacityEffect
 from PySide6.QtGui import QColor, QFont, QPainter, QPolygon, QFontMetrics
-from PySide6.QtCore import Qt, QPoint, QPropertyAnimation, QSize, QEasingCurve
+from PySide6.QtCore import QPropertyAnimation, QSize, QEasingCurve
 import random
 
 class P3Button(QPushButton):
@@ -31,7 +31,7 @@ class P3Button(QPushButton):
 
         # Set font size explicitly to prevent small text
         self.font_size = 50
-        self.hover_font_size = 65 # Increased font size on hover
+        self.hover_font_size = self.font_size * 1.3 # Increased font size on hover
         self.font = QFont("Roboto", self.font_size, QFont.Black)
 
         # Generate a random text rotation angle
