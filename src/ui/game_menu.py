@@ -1,4 +1,4 @@
-from PySide6.QtWidgets import QWidget, QStackedWidget, QVBoxLayout, QApplication, QGraphicsOpacityEffect
+from PySide6.QtWidgets import QWidget, QStackedWidget, QApplication
 import subprocess
 import random
 from .p3_button import P3Button

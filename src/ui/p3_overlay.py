@@ -1,5 +1,5 @@
 from PySide6.QtWidgets import QWidget
-from PySide6.QtCore import QPropertyAnimation, QPoint, Property, Qt, QEasingCurve, QTimer
+from PySide6.QtCore import QPropertyAnimation, QPoint, Property, Qt, QEasingCurve, QTimer, QPointF
 from PySide6.QtGui import QPainter, QColor, QPolygon, QFont, QPainterPath, QTransform
 import random
 
@@ -17,7 +17,7 @@ class P3Overlay(QWidget):
 
         # Animation for text scaling effect
         self.text_animation = QPropertyAnimation(self, b"text_scale")
-        self.text_animation.setDuration(75)
+        self.text_animation.setDuration(100)
         self.text_animation.setKeyValueAt(0, 1/1.3)
         self.text_animation.setKeyValueAt(0.5, 1.2)
         self.text_animation.setKeyValueAt(1, 1)
@@ -41,6 +41,41 @@ class P3Overlay(QWidget):
         self.pulse_timer.setInterval(1000)
         self.pulse_timer.timeout.connect(self.pulse_animation.start)
 
+        # Position offsets for triangle animations
+        self._front_triangle_offset_x = 0.0
+        self._front_triangle_offset_y = 0.0
+        self._back_triangle_offset_x = 0.0
+        self._back_triangle_offset_y = 0.0
+
+        # Animation for front triangle position effect
+        self.front_triangle_animation = QPropertyAnimation(self, b"front_triangle_offset")
+        self.front_triangle_animation.setDuration(250)
+        self.front_triangle_animation.setKeyValueAt(0, QPointF(30, -30))
+        self.front_triangle_animation.setKeyValueAt(0.25, QPointF(-10, 10))
+        self.front_triangle_animation.setKeyValueAt(0.5, QPointF(7, -7))
+        self.front_triangle_animation.setKeyValueAt(0.75, QPointF(-5, 5))
+        self.front_triangle_animation.setKeyValueAt(1, QPointF(0, 0))
+        self.front_triangle_animation.setEasingCurve(QEasingCurve.InOutQuad)
+        self.front_triangle_animation.setLoopCount(1)
+        self.front_triangle_animation.finished.connect(self.start_back_triangle_animation)
+        # Animation for back triangle position effect
+        self.back_triangle_animation = QPropertyAnimation(self, b"back_triangle_offset")
+        self.back_triangle_animation.setDuration(250)
+        self.back_triangle_animation.setKeyValueAt(0, QPointF(-10, 10))
+        self.back_triangle_animation.setKeyValueAt(0.25, QPointF(5, -5))
+        self.back_triangle_animation.setKeyValueAt(0.5, QPointF(-3, 3))
+        self.back_triangle_animation.setKeyValueAt(0.75, QPointF(2, -2))
+        self.back_triangle_animation.setKeyValueAt(1, QPointF(0, 0))
+        self.back_triangle_animation.setEasingCurve(QEasingCurve.InOutQuad)
+        self.back_triangle_animation.setLoopCount(1)
+        self.back_triangle_animation.finished.connect(self.on_triangle_animation_finished)
+        
+     
+
+        # Flag to control back triangle visibility
+        self.show_back_triangle = False
+        self.move_front_triangle = True
+
     def setHoveredButton(self, button):
         """Update the hovered button and trigger animation if needed."""
         if button != self.hovered_button:
@@ -49,13 +84,55 @@ class P3Overlay(QWidget):
                 self.pulse_timer.start()
                 self.pulse_animation.start()
                 self.text_animation.start()
+                self.show_back_triangle = False
+                self.move_front_triangle = True
+                self.front_triangle_animation.start()
             else: # Stop animations and reset size when hover ends
                 self.pulse_timer.stop()
                 self.pulse_animation.stop()
                 self._back_triangle_scale = 1.0
                 self.text_animation.stop()
                 self._text_scale = 1.0
+                self.front_triangle_animation.stop()
+                self.back_triangle_animation.stop()
+                self._front_triangle_offset_x = 0.0
+                self._front_triangle_offset_y = 0.0
+                self._back_triangle_offset_x = 0.0
+                self._back_triangle_offset_y = 0.0
+                self.show_back_triangle = False
+                self.move_front_triangle = True
             self.update()
+        
+    def start_back_triangle_animation(self):
+        """Start the back triangle animation."""
+        self.show_back_triangle = True
+        self.move_front_triangle = False
+        self.back_triangle_animation.start()
+
+    def on_triangle_animation_finished(self):
+        """Callback when the triangle animation finishes."""
+        
+        self.show_back_triangle = True
+
+    def get_front_triangle_offset(self):
+        return QPointF(self._front_triangle_offset_x, self._front_triangle_offset_y)
+
+    def set_front_triangle_offset(self, value):
+        self._front_triangle_offset_x = value.x()
+        self._front_triangle_offset_y = value.y()
+        self.update()
+
+    front_triangle_offset = Property(QPointF, get_front_triangle_offset, set_front_triangle_offset)
+
+    def get_back_triangle_offset(self):
+        return QPointF(self._back_triangle_offset_x, self._back_triangle_offset_y)
+
+    def set_back_triangle_offset(self, value):
+        self._back_triangle_offset_x = value.x()
+        self._back_triangle_offset_y = value.y()
+        self.update()
+
+    back_triangle_offset = Property(QPointF, get_back_triangle_offset, set_back_triangle_offset)
 
     def get_text_scale(self):
         return self._text_scale
@@ -118,6 +195,13 @@ class P3Overlay(QWidget):
         center_y = button_rect.center().y()
         painter.translate(center_x, center_y)
 
+        # Save painter state before applying triangle transformations
+        painter.save()
+
+        # Apply triangle offset
+        if self.move_front_triangle:
+            painter.translate(self._front_triangle_offset_x, self._front_triangle_offset_y)
+
         # Create a QTransform object to apply same transformations to clip path
         transform = QTransform()
         transform.rotate(rand_vals["tri_rotation"])
@@ -131,9 +215,10 @@ class P3Overlay(QWidget):
 
         # Apply the transformation to the frontTriangle polygon
         transformed_frontTriangle = transform.map(frontTriangle)
-        transformed_backTriangle = scale_transform.map(transform.map(backTriangle))
+        transformed_frontTriangle = transformed_frontTriangle.translated(self._front_triangle_offset_x, self._front_triangle_offset_y)  # Apply translation
 
-        painter.save()
+        transformed_backTriangle = scale_transform.map(transform.map(backTriangle))
+        transformed_backTriangle = transformed_backTriangle.translated(self._back_triangle_offset_x, self._back_triangle_offset_y)  # Apply translation
 
         # Apply random rotation
         painter.rotate(rand_vals["tri_rotation"])
@@ -142,9 +227,13 @@ class P3Overlay(QWidget):
         painter.translate(-center_x, -center_y)
 
         # Draw back triangle
-        painter.setBrush(QColor(218, 81, 209, 180)) # Purple with transparency
-        painter.setPen(Qt.NoPen)
-        painter.drawPolygon(transformed_backTriangle)
+        if self.show_back_triangle:
+            painter.save()
+            painter.translate(self._back_triangle_offset_x, self._back_triangle_offset_y)
+            painter.setBrush(QColor(218, 81, 209, 180)) # Purple with transparency
+            painter.setPen(Qt.NoPen)
+            painter.drawPolygon(transformed_backTriangle)
+            painter.restore()
 
         # Draw front triangle
         painter.setBrush(QColor(255, 255, 255, 180)) # White with transparency
@@ -158,8 +247,11 @@ class P3Overlay(QWidget):
 
         front_clip_path = QPainterPath()
         front_clip_path.addPolygon(transformed_frontTriangle)
+      
         back_clip_path = QPainterPath()
-        back_clip_path.addPolygon(transformed_backTriangle)
+        if self.show_back_triangle:
+            back_clip_path.addPolygon(transformed_backTriangle)
+
         merged_clip_path = front_clip_path.united(back_clip_path)
 
         painter.restore()

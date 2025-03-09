@@ -1,5 +1,5 @@
 import random
-from PySide6.QtGui import  QColor, QPolygon
+from PySide6.QtGui import QColor, QPolygon
 
 def generate_random_color(base_red, base_green, base_blue, variation_range):
     variation_red = random.randint(-variation_range, variation_range)

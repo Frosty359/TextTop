@@ -1,6 +1,6 @@
 from PySide6.QtWidgets import QPushButton, QGraphicsOpacityEffect
-from PySide6.QtGui import QColor, QFont, QPainter, QPolygon, QFontMetrics
-from PySide6.QtCore import QPropertyAnimation, QSize, QEasingCurve
+from PySide6.QtGui import QColor, QFont, QPainter, QFontMetrics
+from PySide6.QtCore import QPropertyAnimation, QSize
 import random
 
 class P3Button(QPushButton):
