@@ -6,3 +6,12 @@ if __name__ == "__main__":
     menu = GameMenu()
     menu.show()
     app.exec()
+
+"""
+things to add
+
+triangle start animations
+buttons fading in and out one by one
+buttons working
+settings GUI
+"""
