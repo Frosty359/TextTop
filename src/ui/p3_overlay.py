@@ -244,6 +244,7 @@ class P3Overlay(QWidget):
         scale_transform = QTransform()
         scale_transform.scale(self._back_triangle_scale, self._back_triangle_scale)
         transformed_backTriangle = scale_transform.map(transform.map(backTriangle))
+        transformed_backTriangle = transformed_backTriangle.translated(self._back_triangle_offset_x, self._back_triangle_offset_y)  # Apply translation
 
         front_clip_path = QPainterPath()
         front_clip_path.addPolygon(transformed_frontTriangle)

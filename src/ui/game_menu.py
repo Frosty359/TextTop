@@ -110,7 +110,9 @@ class GameMenu(QWidget):
         self.setWindowTitle("TextTop")
         self.setGeometry(50, 50, 800, 800)
         self.setWindowFlag(Qt.FramelessWindowHint) # Remove window borders
-        #self.setAttribute(Qt.WA_TranslucentBackground) # Make window background transparent
+        self.setWindowFlag(Qt.WindowStaysOnBottomHint) # Keep the window behind all other windows
+        self.setAttribute(Qt.WA_TranslucentBackground) # Make window background transparent
+        self.setStyleSheet("background-color: rgba(0, 0, 0, 0.01);")  # Almost Fully transparent
 
         # Stack of menu pages
         self.stack = QStackedWidget(self)

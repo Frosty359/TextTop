@@ -10,6 +10,7 @@ if __name__ == "__main__":
 """
 things to add
 
+Full Transperancy
 seperate game menu
 settings GUI
 buttons working
