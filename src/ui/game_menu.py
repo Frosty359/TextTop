@@ -1,14 +1,18 @@
 from PySide6.QtWidgets import QWidget, QStackedWidget, QApplication
-import subprocess
-import random
+from PySide6.QtCore import QTimer, QPoint, QEvent, Qt, QEasingCurve
+from PySide6.QtGui import QFontMetrics
 from .p3_button import P3Button
 from .p3_overlay import P3Overlay
-from PySide6.QtCore import QTimer, QPoint, QEvent, Qt
-from PySide6.QtGui import QFontMetrics
+import subprocess
+import random
 
 class GameMenu(QWidget):
     def __init__(self):
         super().__init__()
+
+        # Dictionary to store original positions of buttons
+        self.original_positions = {}
+
         self.initUI()
 
         # Create the triangle overlay
@@ -25,7 +29,7 @@ class GameMenu(QWidget):
         self.inactivity_timer.start()
 
         # Track if buttons are hidden
-        self.buttons_hidden = False
+        self.buttons_hidden = True
 
         # Install a global event filter to track mouse movement anywhere
         QApplication.instance().installEventFilter(self)
@@ -41,45 +45,66 @@ class GameMenu(QWidget):
         self.inactivity_timer.start() # Restart timer
         if self.buttons_hidden:
             self.show_buttons()
-
+    
     def hide_buttons(self):
         """Hides all buttons after inactivity."""
         if self.buttons_hidden: # Prevent redundant calls
             return
         
-        for button in self.main_menu_buttons:
-            button.fade_animation.setStartValue(1) # Start fully visible
-            button.fade_animation.setEndValue(0)   # End fully invisible
-            button.fade_animation.start()          # Start fade-out animation
-            button.fade_animation.finished.connect(lambda btn=button: btn.setVisible(False)) # Hide when animation ends
-
-            start_pos = button.pos() # Get current position
-            end_pos = QPoint(start_pos.x(), start_pos.y() + 50) # Move slightly above
-            button.position_animation.setStartValue(start_pos)
-            button.position_animation.setEndValue(end_pos) # Move slightly below
-            button.position_animation.start()
+        delay = 0
+        for button in reversed(self.main_menu_buttons):
+            QTimer.singleShot(delay, lambda btn=button: self.animate_hide_button(btn))
+            delay += 30  # Adjust the delay as needed
 
         self.buttons_hidden = True
-    
+
+
+    def animate_hide_button(self, button):
+        """animates hiding a single button"""
+        
+        button.fade_animation.setStartValue(1) # Start fully visible
+        button.fade_animation.setEndValue(0)   # End fully invisible
+        button.fade_animation.setDuration(250)
+        button.fade_animation.start()          # Start fade-out animation
+        button.fade_animation.finished.connect(lambda btn=button: btn.setVisible(False)) # Hide when animation ends
+
+        start_pos = self.original_positions[button] # Get original position
+        end_pos = QPoint(start_pos.x(), start_pos.y() + 75) # Move slightly above
+        button.position_animation.setStartValue(start_pos)
+        button.position_animation.setEndValue(end_pos) # Move slightly below
+        button.position_animation.setDuration(250)
+        button.position_animation.setEasingCurve(QEasingCurve.InQuad) # Apply easing curve
+        button.position_animation.start()
+
     def show_buttons(self):
         """Shows all buttons when mouse moves."""
         if not self.buttons_hidden: # Prevent redundant calls
             return
-    
-        for button in self.main_menu_buttons:
-            button.setVisible(True) # Ensure the button is visible before animation
-            button.fade_animation.setStartValue(0)
-            button.fade_animation.setEndValue(1)
-            button.fade_animation.start() # Start fade-in animation
-            button.fade_animation.finished.connect(lambda btn=button: btn.setVisible(True))
 
-            start_pos = button.pos() # Get current position
-            end_pos = QPoint(start_pos.x(), start_pos.y() - 50) # Move back to original position
-            button.position_animation.setStartValue(start_pos)
-            button.position_animation.setEndValue(end_pos) # Move button below
-            button.position_animation.start()
+        delay = 0
+        for button in reversed(self.main_menu_buttons):
+            QTimer.singleShot(delay, lambda btn=button: self.animate_show_button(btn))
+            delay += 30  # Adjust the delay as needed
 
         self.buttons_hidden = False
+    
+    def animate_show_button(self, button):
+        """animates showing a single button"""
+
+        button.setVisible(True) # Ensure the button is visible before animation
+        button.fade_animation.setStartValue(0)
+        button.fade_animation.setEndValue(1)
+        button.fade_animation.setDuration(250)
+        button.fade_animation.start() # Start fade-in animation
+        button.fade_animation.finished.connect(lambda btn=button: btn.setVisible(True))
+
+        end_pos = self.original_positions[button] # get original position
+        start_pos = QPoint(end_pos.x(), end_pos.y() - 75) # Move back to original position
+        button.position_animation.setStartValue(start_pos)
+        button.position_animation.setEndValue(end_pos) # Move button below
+        button.position_animation.setDuration(250)
+        button.position_animation.setEasingCurve(QEasingCurve.OutQuad) # Apply easing curve
+        button.position_animation.start()
 
     def initUI(self):
         self.setWindowTitle("TextTop")
@@ -102,7 +127,7 @@ class GameMenu(QWidget):
         self.stack.setCurrentWidget(self.main_menu)
 
     def create_button(self, label, y_offset, action):
-        """Creates a TriangleButton, dynamically positions it, and sets its action."""
+        """Creates a TriangleButton, and dynamically positions it"""
         button = P3Button(label, self)
 
         # Get the text width for dynamic positioning
@@ -116,10 +141,15 @@ class GameMenu(QWidget):
         button.clicked.connect(action)
         
         button.show()
+        button.setVisible(False) # start hidden
+
+        # Store the original position of the button
+        self.original_positions[button] = button.pos()
+
         return button
 
     def create_main_menu(self):
-        """Creates the main menu with buttons using the create_button method."""
+        """Creates the main menu with buttons and sets their action using the create_button method."""
         y_start = 100
         y_increment = 45
         labels_actions = [

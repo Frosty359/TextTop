@@ -10,8 +10,7 @@ if __name__ == "__main__":
 """
 things to add
 
-triangle start animations
-buttons fading in and out one by one
-buttons working
+seperate game menu
 settings GUI
+buttons working
 """
