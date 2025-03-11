@@ -1,6 +1,7 @@
 from PySide6.QtWidgets import QWidget, QStackedWidget, QApplication
 from PySide6.QtCore import QTimer, QPoint, QEvent, Qt, QEasingCurve
-from PySide6.QtGui import QFontMetrics
+from PySide6.QtGui import QFontMetrics, QColor
+from .settings_menu import SettingsMenu
 from .p3_button import P3Button
 from .p3_overlay import P3Overlay
 import subprocess
@@ -33,6 +34,9 @@ class GameMenu(QWidget):
 
         # Install a global event filter to track mouse movement anywhere
         QApplication.instance().installEventFilter(self)
+
+        # Initialize the settings menu
+        self.settings_menu = SettingsMenu(self)
 
     def eventFilter(self, obj, event):
         """Captures global mouse movement events."""
@@ -163,7 +167,7 @@ class GameMenu(QWidget):
             ("VsCode", lambda: print("Open vscode")),
             ("Uninstaller", lambda: print("Open revo")),
             ("Trash", lambda: print("Open trash")),
-            ("Settings", lambda: print("Open settings")),
+            ("Settings", self.open_settings_menu),
             ("System", lambda: print("Open system settings")),
             ("Exit", self.close)
         ]
@@ -172,3 +176,29 @@ class GameMenu(QWidget):
         for i, (label, action) in enumerate(labels_actions):
             y_position = y_start + i * y_increment
             self.main_menu_buttons.append(self.create_button(label, y_position, action))
+    
+    def open_settings_menu(self):
+        """Opens the settings menu."""
+        self.settings_menu.show()
+    
+    def apply_button_color(self, color, variation, opacity):
+        """Applies the selected color, variation, and opacity to all buttons."""
+        for button in self.main_menu_buttons:
+            button.base_text_color = color
+            button.color_variation = variation
+            button.text_opacity = opacity
+            button.original_text_color = button.generate_color()
+            button.update()
+
+    def reset_button_color(self):
+        """Resets the button color to default."""
+        for button in self.main_menu_buttons:
+            button.base_text_color = QColor(40, 255, 255)
+            button.color_variation = {
+                "red": 30,
+                "green": 50,
+                "blue": 30
+            }
+            button.text_opacity = 200
+            button.original_text_color = button.generate_color()
+            button.update()

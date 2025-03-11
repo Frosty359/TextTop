@@ -15,7 +15,8 @@ TextTopApp
 │   │   ├── __init__.py
 │   │   ├── game_menu.py
 │   │   ├── p3_button.py
-│   │   └── p3_overlay.py
+│   │   ├── p3_overlay.py
+|   |   └── settings_menu.py
 │   └── utils
 │       ├── __init__.py
 │       └── helpers.py

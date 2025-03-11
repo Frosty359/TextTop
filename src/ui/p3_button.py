@@ -4,7 +4,7 @@ from PySide6.QtCore import QPropertyAnimation, QSize
 import random
 
 class P3Button(QPushButton):
-    def __init__(self, text, game_menu):
+    def __init__(self, text, game_menu, base_text_color = None, color_variation = None, text_opacity = None):
         super().__init__(text)
 
         self.game_menu = game_menu # Store reference to the GameMenu
@@ -14,20 +14,15 @@ class P3Button(QPushButton):
         self.original_text = text
         self.setText("")
 
-        # Generate a slightly different blue shade per button
-        base_red = 40
-        base_green = 225
-        base_blue = 255
-        variation_red = random.randint(-30, 30)
-        variation_green = random.randint(-50, 30)
-        variation_blue = random.randint(-30, 0)
-
-        self.original_text_color = QColor(
-            base_red + variation_red,
-            base_green + variation_green,
-            base_blue + variation_blue,
-            200, # opacity
-        )
+        # Generate a random color for the button
+        self.base_text_color = base_text_color if base_text_color else QColor(40, 255, 255)
+        self.color_variation = color_variation if color_variation else {
+            "red": 30,
+            "green": 50,
+            "blue": 30
+        }
+        self.text_opacity = text_opacity if text_opacity else 200
+        self.original_text_color = self.generate_color()
 
         # Set font size explicitly to prevent small text
         self.font_size = 50
@@ -104,3 +99,21 @@ class P3Button(QPushButton):
         text_height = font_metrics.height()
         extra_padding = 5
         return QSize(text_width + extra_padding, text_height + extra_padding)
+    
+    def generate_color(self):
+        """Generates a random color based on the base color and adds variation"""
+
+        base_red = self.base_text_color.red()
+        base_green = self.base_text_color.green()
+        base_blue = self.base_text_color.blue()
+
+        variation_red = random.randint(max(base_red - self.color_variation['red'], 0), min(base_red + self.color_variation['red'], 255))
+        variation_green = random.randint(max(base_green - self.color_variation['green'], 0), min(base_green + self.color_variation['green'], 255))
+        variation_blue = random.randint(max(base_blue - self.color_variation['blue'], 0), min(base_blue + self.color_variation['blue'], 255))
+
+        return QColor(
+            variation_red,
+            variation_green,
+            variation_blue,
+            self.text_opacity
+        )
