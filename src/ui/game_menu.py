@@ -1,7 +1,7 @@
 from PySide6.QtWidgets import QWidget, QStackedWidget, QApplication
 from PySide6.QtCore import QTimer, QPoint, QEvent, Qt, QEasingCurve
 from PySide6.QtGui import QFontMetrics, QColor
-from .settings_menu import SettingsMenu
+from .settings.settings_menu import SettingsMenu
 from .p3_button import P3Button
 from .p3_overlay import P3Overlay
 import subprocess
@@ -179,6 +179,7 @@ class GameMenu(QWidget):
     
     def open_settings_menu(self):
         """Opens the settings menu."""
+        self.settings_menu.stack.setCurrentWidget(self.settings_menu.main_page)
         self.settings_menu.show()
     
     def apply_button_color(self, text_color, hover_color, clip_color, back_tri_color, front_tri_color, variation, opacity):

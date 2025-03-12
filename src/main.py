@@ -11,7 +11,7 @@ if __name__ == "__main__":
 things to add
 
 Full Transperancy
-seperate game menu
-settings GUI
-buttons working
+Multiple button menus for categories
+move layout settings
+change button settings/ buttons working
 """
