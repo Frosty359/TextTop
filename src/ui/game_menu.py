@@ -181,14 +181,22 @@ class GameMenu(QWidget):
         """Opens the settings menu."""
         self.settings_menu.show()
     
-    def apply_button_color(self, color, variation, opacity):
+    def apply_button_color(self, text_color, hover_color, clip_color, back_tri_color, front_tri_color, variation, opacity):
         """Applies the selected color, variation, and opacity to all buttons."""
         for button in self.main_menu_buttons:
-            button.base_text_color = color
+            button.base_text_color = text_color
+            
             button.color_variation = variation
             button.text_opacity = opacity
             button.original_text_color = button.generate_color()
             button.update()
+        
+        #update overlay
+        self.overlay.hover_text_color = hover_color
+        self.overlay.clip_text_color = clip_color
+        self.overlay.back_triangle_color = QColor(back_tri_color.red(), back_tri_color.green(), back_tri_color.blue(), 180)
+        self.overlay.front_triangle_color = QColor(front_tri_color.red(), front_tri_color.green(), front_tri_color.blue(), 180)
+        self.overlay.update()
 
     def reset_button_color(self):
         """Resets the button color to default."""
@@ -202,3 +210,10 @@ class GameMenu(QWidget):
             button.text_opacity = 200
             button.original_text_color = button.generate_color()
             button.update()
+        
+        #update overlay
+        self.overlay.hover_text_color = QColor(0, 0, 0)
+        self.overlay.clip_text_color = QColor(255, 0, 0)
+        self.overlay.back_triangle_color = QColor(218, 81, 209, 180)
+        self.overlay.front_triangle_color = QColor(255, 255, 255, 180)
+        self.overlay.update()

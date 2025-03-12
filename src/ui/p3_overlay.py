@@ -4,7 +4,7 @@ from PySide6.QtGui import QPainter, QColor, QPolygon, QFont, QPainterPath, QTran
 import random
 
 class P3Overlay(QWidget):
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, hover_text_color=None, front_triangle_color=None, back_triangle_color=None, clip_text_color=None):
         super().__init__(parent)
         self.setAttribute(Qt.WA_TransparentForMouseEvents) # Let mouse events pass through
         self.setFixedSize(parent.size()) # Match parent size
@@ -14,6 +14,12 @@ class P3Overlay(QWidget):
 
         # Scaling factor for text (default = 1.0, grows on paint)
         self._text_scale = 1.0
+
+        # set colors for overlay
+        self.front_triangle_color = front_triangle_color if front_triangle_color else QColor(255, 255, 255, 180)
+        self.back_triangle_color = back_triangle_color if back_triangle_color else QColor(218, 81, 209, 180)
+        self.hover_text_color = hover_text_color if hover_text_color else QColor(0, 0, 0)
+        self.clip_text_color = clip_text_color if clip_text_color else QColor(255, 0, 0)
 
         # Animation for text scaling effect
         self.text_animation = QPropertyAnimation(self, b"text_scale")
@@ -230,13 +236,13 @@ class P3Overlay(QWidget):
         if self.show_back_triangle:
             painter.save()
             painter.translate(self._back_triangle_offset_x, self._back_triangle_offset_y)
-            painter.setBrush(QColor(218, 81, 209, 180)) # Purple with transparency
+            painter.setBrush(self.back_triangle_color) # Purple with transparency
             painter.setPen(Qt.NoPen)
             painter.drawPolygon(transformed_backTriangle)
             painter.restore()
 
         # Draw front triangle
-        painter.setBrush(QColor(255, 255, 255, 180)) # White with transparency
+        painter.setBrush(self.front_triangle_color) # White with transparency
         painter.setPen(Qt.NoPen)
         painter.drawPolygon(frontTriangle)
 
@@ -271,7 +277,7 @@ class P3Overlay(QWidget):
         enlarged_font.setPointSize(self.hovered_button.hover_font_size * self._text_scale)  # Apply text scale factor
 
         painter.setFont(enlarged_font)
-        painter.setPen(QColor(0, 0, 0))
+        painter.setPen(self.hover_text_color)
 
         text = self.hovered_button.original_text
         font_metrics = painter.fontMetrics()
@@ -291,5 +297,5 @@ class P3Overlay(QWidget):
 
         #draws red text
         painter.setClipping(True)
-        painter.setPen(QColor(255, 0, 0))
+        painter.setPen(self.clip_text_color)
         painter.drawText(x, y, text)
