@@ -44,7 +44,7 @@ class P3Overlay(QWidget):
 
         # Timer to repeat pulsing while hovered
         self.pulse_timer = QTimer(self)
-        self.pulse_timer.setInterval(1000)
+        self.pulse_timer.setInterval(750)
         self.pulse_timer.timeout.connect(self.pulse_animation.start)
 
         # Position offsets for triangle animations

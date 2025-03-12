@@ -1,7 +1,7 @@
 from PySide6.QtWidgets import QPushButton, QGraphicsOpacityEffect
-from PySide6.QtGui import QColor, QFont, QPainter, QFontMetrics
-from PySide6.QtCore import QPropertyAnimation, QSize
-import random
+from PySide6.QtGui import QColor, QFont, QPainter, QFontMetrics, QPainterPath
+from PySide6.QtCore import QPropertyAnimation, QSize, QTimer, QPointF, Qt
+import random, math
 
 class P3Button(QPushButton):
     def __init__(self, text, game_menu, base_text_color = None, color_variation = None, text_opacity = None):
@@ -54,6 +54,20 @@ class P3Button(QPushButton):
         self.position_animation = QPropertyAnimation(self, b"pos")
         self.position_animation.setDuration(500)
 
+        # Create wave animation
+        self.wave_offset = 0
+        self.wave_strength = 0.15 # speed of the waves
+        self.amplitude = 0.75  # Decrease amplitude for a more subtle effect
+        self.frequency = 0.15  # Ripple frequency
+        self.wave_update_frequency = 75  # Update frequency
+        self.wave_timer = QTimer(self)
+        self.wave_timer.timeout.connect(self.update_wave)
+        self.wave_timer.start(self.wave_update_frequency) 
+
+    def update_wave(self):
+        self.wave_offset += self.wave_strength  
+        self.update()
+
     def enterEvent(self, event):
         """handles mouse enter event"""
         if self.game_menu.overlay:
@@ -77,21 +91,62 @@ class P3Button(QPushButton):
         painter.setRenderHint(QPainter.Antialiasing)
         painter.setClipping(False)
 
+        painter.save()
         if self.show_original_text:
             painter.translate(self.width() / 2, self.height() / 2)
             painter.rotate(self.text_rotation_angle)
             painter.setFont(self.font)
 
             painter.setPen(self.original_text_color)
+            painter.setBrush(self.original_text_color)
+            
             font_metrics = painter.fontMetrics()
             text_width = font_metrics.horizontalAdvance(self.original_text)
             text_height = font_metrics.height()
             x = -text_width // 2
             y = text_height // 3
-            painter.drawText(x, y, self.original_text)
+            #painter.drawText(x, y, self.original_text)
+            
+            # Generate the text path
+            path = QPainterPath()
+            path.addText(x, y, self.font, self.original_text)
 
+            # Apply ripple effect to the text path
+            distorted_path = self.distort_path(path)
+
+            # Use composition mode to avoid overlapping
+            painter.setCompositionMode(QPainter.CompositionMode_Source)
+            painter.drawPath(distorted_path)
+        painter.restore()
+        
         super().paintEvent(event)
 
+    def distort_path(self, path):
+        """Distorts the given path to create a ripple/wave effect."""
+        distorted_path = QPainterPath()
+        
+        for i in range(path.elementCount()):
+            element = path.elementAt(i)
+            x = element.x
+            y = element.y + math.sin(self.wave_offset + x * self.frequency) * self.amplitude
+            if element.isMoveTo():
+                distorted_path.moveTo(x, y)
+            elif element.isLineTo():
+                distorted_path.lineTo(x, y)
+            elif element.isCurveTo():
+                ctrl1 = QPointF(element.x, element.y + math.sin(self.wave_offset + element.x * self.frequency) * self.amplitude)
+                element = path.elementAt(i + 1)
+                ctrl2 = QPointF(element.x, element.y + math.sin(self.wave_offset + element.x * self.frequency) * self.amplitude)
+                element = path.elementAt(i + 2)
+                end = QPointF(element.x, element.y + math.sin(self.wave_offset + element.x * self.frequency) * self.amplitude)
+                distorted_path.cubicTo(ctrl1, ctrl2, end)
+                i += 2
+
+        # Ensure the text fills properly without missing areas
+        distorted_path.setFillRule(Qt.WindingFill)
+        
+        return distorted_path
+    
     def sizeHint(self):
         """Provide a size hint for the button based on the text size"""
         font_metrics = QFontMetrics(self.font)
