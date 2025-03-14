@@ -1,6 +1,10 @@
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QPushButton
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont
+import json
+import os
+
+SETTINGS_FILE = "C:/Users/max03/Downloads/VS Programs/TextTop/config/texttop_settings.json"
 
 class ButtonSettings(QWidget):
     def __init__(self, parent=None):

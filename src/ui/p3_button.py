@@ -62,7 +62,7 @@ class P3Button(QPushButton):
         self.wave_update_frequency = 75  # Update frequency
         self.wave_timer = QTimer(self)
         self.wave_timer.timeout.connect(self.update_wave)
-        self.wave_timer.start(self.wave_update_frequency) 
+        #self.wave_timer.start(self.wave_update_frequency) 
 
     def update_wave(self):
         self.wave_offset += self.wave_strength  
@@ -172,3 +172,12 @@ class P3Button(QPushButton):
             variation_blue,
             self.text_opacity
         )
+    
+    def start_wave_animation(self):
+        """Starts the wave animation."""
+        self.wave_timer.start(self.wave_update_frequency)
+
+    def stop_wave_animation(self):
+        """Stops the wave animation."""
+        self.wave_timer.stop()
+        

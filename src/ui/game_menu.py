@@ -80,6 +80,8 @@ class GameMenu(QWidget):
         button.position_animation.setEasingCurve(QEasingCurve.InQuad) # Apply easing curve
         button.position_animation.start()
 
+        button.stop_wave_animation()
+
     def show_buttons(self):
         """Shows all buttons when mouse moves."""
         if not self.buttons_hidden: # Prevent redundant calls
@@ -110,6 +112,8 @@ class GameMenu(QWidget):
         button.position_animation.setEasingCurve(QEasingCurve.OutQuad) # Apply easing curve
         button.position_animation.start()
 
+        button.start_wave_animation()
+
     def initUI(self):
         self.setWindowTitle("TextTop")
         self.setGeometry(50, 50, 800, 800)
@@ -120,7 +124,7 @@ class GameMenu(QWidget):
 
         # Stack of menu pages
         self.stack = QStackedWidget(self)
-        self.stack.setGeometry(0, 0, 800, 800)
+        self.stack.setGeometry(self.rect())
 
         # Create the main menu
         self.main_menu = QWidget(self)
@@ -218,3 +222,42 @@ class GameMenu(QWidget):
         self.overlay.back_triangle_color = QColor(218, 81, 209, 180)
         self.overlay.front_triangle_color = QColor(255, 255, 255, 180)
         self.overlay.update()
+    
+    def update_window_properties(self, move_mode):
+        """Updates the window properties based on move mode."""
+
+        current_geometry = self.geometry()
+        if move_mode:
+            self.setWindowFlag(Qt.FramelessWindowHint, False)
+            self.setAttribute(Qt.WA_TranslucentBackground, False)
+            self.setStyleSheet("background-color: rgba(50, 50, 50, 1);")  # Fully opaque
+
+            new_geometry = self.geometry() #updates geometry so buttons dont move when frameless
+            offset_x = new_geometry.x() - current_geometry.x()
+            offset_y = new_geometry.y() - current_geometry.y()
+            self.setGeometry(current_geometry.adjusted(-offset_x, -offset_y, -offset_x, -offset_y))
+        else:
+            self.setWindowFlag(Qt.FramelessWindowHint, True)
+            self.setAttribute(Qt.WA_TranslucentBackground, True)
+            self.setStyleSheet("background-color: rgba(0, 0, 0, 0.01);")  # Almost fully transparent
+
+            self.setGeometry(current_geometry) #resets geometry to the original
+        self.show()  # Apply changes
+    
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self.stack.setGeometry(self.rect())
+
+        """# Calculate new center position
+        center_x = (self.stack.width() - 800) // 2 
+        center_y = (self.stack.height() - 800) // 2
+
+        # Update button positions dynamically
+        for button in self.main_menu_buttons:
+            button_x = center_x + self.original_positions[button].x()
+            button_y = center_y + self.original_positions[button].y()
+            button.move(button_x, button_y)"""
+        
+    def moveEvent(self, event):
+        super().moveEvent(event)
+        self.stack.setGeometry(self.rect())

@@ -1,10 +1,6 @@
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QPushButton, QColorDialog, QSpinBox, QHBoxLayout, QSlider
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor, QFont
-import json
-import os
-
-SETTINGS_FILE = "C:/Users/max03/Downloads/VS Programs/TextTop/config/texttop_settings.json"
 
 class ColorSettings(QWidget):
     def __init__(self, parent=None):
@@ -25,7 +21,7 @@ class ColorSettings(QWidget):
         self.front_tri_color = self.default_front_tri_color
 
         self.initUI()
-        self.load_settings()
+        self.load_color_settings()
 
     def initUI(self):
         layout = QVBoxLayout()
@@ -33,7 +29,7 @@ class ColorSettings(QWidget):
         self.color_label = QLabel("Choose a text color:", self)
         layout.addWidget(self.color_label)
 
-        self.text_color_button = self.create_custom_button("Select Text Color")
+        self.text_color_button = self.parent.create_custom_button("Select Text Color")
         self.text_color_button.clicked.connect(lambda: self.open_color_dialog("text", self.text_color))
         layout.addWidget(self.text_color_button)
         self.update_color_button_preview(self.text_color_button, self.default_text_color)
@@ -77,7 +73,7 @@ class ColorSettings(QWidget):
         self.hover_color_label = QLabel("Choose a hover text color:", self)
         layout.addWidget(self.hover_color_label)
 
-        self.hover_color_button = self.create_custom_button("Select Hover Text Color")
+        self.hover_color_button = self.parent.create_custom_button("Select Hover Text Color")
         self.hover_color_button.clicked.connect(lambda: self.open_color_dialog("hover", self.hover_color))
         layout.addWidget(self.hover_color_button)
         self.update_color_button_preview(self.hover_color_button, self.default_hover_color)
@@ -85,7 +81,7 @@ class ColorSettings(QWidget):
         self.clip_color_label = QLabel("Choose a clip text color:", self)
         layout.addWidget(self.clip_color_label)
 
-        self.clip_color_button = self.create_custom_button("Select Clip Text Color")
+        self.clip_color_button = self.parent.create_custom_button("Select Clip Text Color")
         self.clip_color_button.clicked.connect(lambda: self.open_color_dialog("clip", self.clip_color))
         layout.addWidget(self.clip_color_button)
         self.update_color_button_preview(self.clip_color_button, self.default_clip_color)
@@ -93,7 +89,7 @@ class ColorSettings(QWidget):
         self.back_tri_color_label = QLabel("Choose a back triangle color:", self)
         layout.addWidget(self.back_tri_color_label)
 
-        self.back_tri_color_button = self.create_custom_button("Select Back Tri Color")
+        self.back_tri_color_button = self.parent.create_custom_button("Select Back Tri Color")
         self.back_tri_color_button.clicked.connect(lambda: self.open_color_dialog("back_tri", self.back_tri_color))
         layout.addWidget(self.back_tri_color_button)
         self.update_color_button_preview(self.back_tri_color_button, self.default_back_tri_color)
@@ -101,44 +97,24 @@ class ColorSettings(QWidget):
         self.front_tri_color_label = QLabel("Choose a front triangle color:", self)
         layout.addWidget(self.front_tri_color_label)
 
-        self.front_tri_color_button = self.create_custom_button("Select Front Tri Color")
+        self.front_tri_color_button = self.parent.create_custom_button("Select Front Tri Color")
         self.front_tri_color_button.clicked.connect(lambda: self.open_color_dialog("front_tri", self.front_tri_color))
         layout.addWidget(self.front_tri_color_button)
         self.update_color_button_preview(self.front_tri_color_button, self.default_front_tri_color)
 
-        self.apply_button = self.create_custom_button("Apply")
+        self.apply_button = self.parent.create_custom_button("Apply")
         self.apply_button.clicked.connect(self.apply_settings)
         layout.addWidget(self.apply_button)
 
-        self.reset_button = self.create_custom_button("Reset to Default")
+        self.reset_button = self.parent.create_custom_button("Reset to Default")
         self.reset_button.clicked.connect(self.reset_settings)
         layout.addWidget(self.reset_button)
 
-        back_button = self.create_custom_button("Back")
+        back_button = self.parent.create_custom_button("Back")
         back_button.clicked.connect(lambda: self.parent.stack.setCurrentWidget(self.parent.main_page))
         layout.addWidget(back_button)
 
         self.setLayout(layout)
-
-    def create_custom_button(self, text):
-        button = QPushButton(text, self)
-        button.setFont(QFont("Arial", 14, QFont.Bold))
-        button.setStyleSheet("""
-            QPushButton {
-                background-color: transparent;
-                color: white;
-                border: 2px solid white;
-                padding: 10px 20px;
-                border-radius: 5px;
-            }
-            QPushButton:hover {
-                background-color: grey;
-            }
-            QPushButton:pressed {
-                background-color: black;
-            }
-        """)
-        return button
 
     def update_color_button_preview(self, button, color):
         button.setStyleSheet(f"""
@@ -187,7 +163,17 @@ class ColorSettings(QWidget):
         }
         opacity_value = self.opacity_slider.value()
         self.parent.parent.apply_button_color(self.text_color, self.hover_color, self.clip_color, self.back_tri_color, self.front_tri_color, variation_value, opacity_value)
-        self.save_settings(self.text_color, self.hover_color, self.clip_color, self.back_tri_color, self.front_tri_color, variation_value, opacity_value)
+
+        settings = {
+            "text_color": self.text_color.name(),
+            "hover_color": self.hover_color.name(),
+            "clip_color": self.clip_color.name(),
+            "back_tri_color": self.back_tri_color.name(),
+            "front_tri_color": self.front_tri_color.name(),
+            "variation": variation_value,
+            "opacity": opacity_value
+        }
+        self.parent.save_setting("colors", settings)
 
     def reset_settings(self):
         self.parent.parent.reset_button_color()
@@ -208,48 +194,31 @@ class ColorSettings(QWidget):
         self.variation_input_blue.setValue(30)
         self.apply_settings()
 
-    def save_settings(self, text_color, hover_color, clip_color, back_tri_color, front_tri_color, variation, opacity):
-        settings = {
-            "text_color": text_color.name(),
-            "hover_color": hover_color.name(),
-            "clip_color": clip_color.name(),
-            "back_tri_color": back_tri_color.name(),
-            "front_tri_color": front_tri_color.name(),
-            "variation": variation,
-            "opacity": opacity
-        }
-        with open(SETTINGS_FILE, "w") as file:
-            json.dump(settings, file)
+    def load_color_settings(self):
+        settings = self.parent.load_settings()
+        colors = settings.get("colors", {})
+        if colors:
+            text_color = QColor(colors.get("text_color", "#28FFFF"))
+            hover_color = QColor(colors.get("hover_color", "#000000"))
+            clip_color = QColor(colors.get("clip_color", "#FF0000"))
+            back_tri_color = QColor(colors.get("back_tri_color", "#DA51D1"))
+            front_tri_color = QColor(colors.get("front_tri_color", "#FFFFFF"))
+            variation = colors.get("variation", {"red": 30, "green": 50, "blue": 30})
+            opacity = colors.get("opacity", 200)
 
-    def load_settings(self):
-        if os.path.exists(SETTINGS_FILE):
-            try:
-                with open(SETTINGS_FILE, "r") as file:
-                    settings = json.load(file)
-                    text_color = QColor(settings.get("text_color", "#28FFFF"))
-                    hover_color = QColor(settings.get("hover_color", "#000000"))
-                    clip_color = QColor(settings.get("clip_color", "#FF0000"))
-                    back_tri_color = QColor(settings.get("back_tri_color", "#DA51D1"))
-                    front_tri_color = QColor(settings.get("front_tri_color", "#FFFFFF"))
-                    variation = settings.get("variation", {"red": 30, "green": 50, "blue": 30})
-                    opacity = settings.get("opacity", 200)
-
-                    self.text_color = text_color
-                    self.hover_color = hover_color
-                    self.clip_color = clip_color
-                    self.back_tri_color = back_tri_color
-                    self.front_tri_color = front_tri_color
-                    self.variation_input_red.setValue(variation["red"])
-                    self.variation_input_green.setValue(variation["green"])
-                    self.variation_input_blue.setValue(variation["blue"])
-                    self.opacity_slider.setValue(opacity)
-                    self.update_opacity_label(opacity)
-                    self.update_color_button_preview(self.text_color_button, text_color)
-                    self.update_color_button_preview(self.hover_color_button, hover_color)
-                    self.update_color_button_preview(self.clip_color_button, clip_color)
-                    self.update_color_button_preview(self.back_tri_color_button, back_tri_color)
-                    self.update_color_button_preview(self.front_tri_color_button, front_tri_color)
-                    self.parent.parent.apply_button_color(text_color, hover_color, clip_color, back_tri_color, front_tri_color, variation, opacity)
-            except json.JSONDecodeError:
-                print("Error: JSON file is empty or malformed. Using default settings.")
-                self.reset_settings()
+            self.text_color = text_color
+            self.hover_color = hover_color
+            self.clip_color = clip_color
+            self.back_tri_color = back_tri_color
+            self.front_tri_color = front_tri_color
+            self.variation_input_red.setValue(variation["red"])
+            self.variation_input_green.setValue(variation["green"])
+            self.variation_input_blue.setValue(variation["blue"])
+            self.opacity_slider.setValue(opacity)
+            self.update_opacity_label(opacity)
+            self.update_color_button_preview(self.text_color_button, text_color)
+            self.update_color_button_preview(self.hover_color_button, hover_color)
+            self.update_color_button_preview(self.clip_color_button, clip_color)
+            self.update_color_button_preview(self.back_tri_color_button, back_tri_color)
+            self.update_color_button_preview(self.front_tri_color_button, front_tri_color)
+            self.parent.parent.apply_button_color(text_color, hover_color, clip_color, back_tri_color, front_tri_color, variation, opacity)
