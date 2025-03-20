@@ -11,8 +11,13 @@ class GameMenu(QWidget):
     def __init__(self):
         super().__init__()
 
+        self.submenus = {}  # Dictionary to store submenus
+
         # Dictionary to store original positions of buttons
         self.original_positions = {}
+
+        # Track if buttons are hidden
+        self.buttons_hidden = True
 
         self.initUI()
 
@@ -28,9 +33,6 @@ class GameMenu(QWidget):
         self.inactivity_timer.setInterval(5000)
         self.inactivity_timer.timeout.connect(self.hide_buttons)
         self.inactivity_timer.start()
-
-        # Track if buttons are hidden
-        self.buttons_hidden = True
 
         # Install a global event filter to track mouse movement anywhere
         QApplication.instance().installEventFilter(self)
@@ -122,51 +124,37 @@ class GameMenu(QWidget):
         self.setAttribute(Qt.WA_TranslucentBackground) # Make window background transparent
         self.setStyleSheet("background-color: rgba(0, 0, 0, 0.01);")  # Almost Fully transparent
 
+        # Track menu history
+        self.menu_history = []
+        
         # Stack of menu pages
         self.stack = QStackedWidget(self)
         self.stack.setGeometry(self.rect())
 
         # Create the main menu
         self.main_menu = QWidget(self)
+        self.main_menu.name = "Main_menu"
         self.stack.addWidget(self.main_menu)
 
-        self.create_main_menu()
-
-        # Track menu history
-        self.menu_history = []
-        self.stack.setCurrentWidget(self.main_menu)
-
-    def create_button(self, label, y_offset, action):
-        """Creates a TriangleButton, and dynamically positions it"""
-        button = P3Button(label, self)
-
-        # Get the text width for dynamic positioning
-        font_metrics = QFontMetrics(button.font)
-        text_width = font_metrics.horizontalAdvance(label)
-        left_variation = random.uniform(0, 1500 / (text_width / 7 + 1))
-        x_position = ((self.width() - text_width) // 2) - left_variation # Center the button
-
-        button.move(x_position, y_offset)
-        button.setParent(self.main_menu)
-        button.clicked.connect(action)
-        
-        button.show()
-        button.setVisible(False) # start hidden
-
-        # Store the original position of the button
-        self.original_positions[button] = button.pos()
-
-        return button
-
-    def create_main_menu(self):
-        """Creates the main menu with buttons and sets their action using the create_button method."""
-        y_start = 100
-        y_increment = 45
-        labels_actions = [
+        buttons = [
             ("Browser", lambda: subprocess.Popen("C:\\Program Files\\Opera\\opera.exe")),
             ("Files", lambda: print("Open Files")),
             ("Adrenalin", lambda: print("Open Amd")),
-            ("Games", lambda: print("Open games")),
+            ("Games", lambda: self.open_sub_menu([
+                ("Game 1", lambda: print("Open Game 1")),
+                ("Game 2", lambda: print("Open Game 2")),
+                ("Game 3", lambda: print("Open Game 3")),
+                ("test", lambda: self.open_sub_menu([
+                    ("test 1", lambda: print("Open Game 1")),
+                    ("test 2", lambda: print("Open Game 2")),
+                    ("test 3", lambda: print("Open Game 3")),
+                ])),
+            ])),
+            ("test", lambda: self.open_sub_menu([
+                    ("test 1", lambda: print("Open Game 1")),
+                    ("test 2", lambda: print("Open Game 2")),
+                    ("test 3", lambda: print("Open Game 3")),
+                ])),
             ("Discord", lambda: print("Open discord")),
             ("VsCode", lambda: print("Open vscode")),
             ("Uninstaller", lambda: print("Open revo")),
@@ -175,12 +163,88 @@ class GameMenu(QWidget):
             ("System", lambda: print("Open system settings")),
             ("Exit", self.close)
         ]
-        
         self.main_menu_buttons = []
+        self.create_menu(buttons, self.main_menu)
+        # Store the current widget in the menu history
+        self.menu_history.append(self.stack.currentWidget())
+
+        self.stack.setCurrentWidget(self.main_menu)
+
+    def create_button(self, label, y_offset, action, parent):
+        """Creates a TriangleButton, and dynamically positions it"""
+        button = P3Button(label, parent, self)
+
+        # Get the text width for dynamic positioning
+        font_metrics = QFontMetrics(button.font)
+        text_width = font_metrics.horizontalAdvance(label)
+        left_variation = random.uniform(0, 1500 / (text_width / 7 + 1))
+        x_position = ((self.width() - text_width) // 2) - left_variation # Center the button
+
+        button.move(x_position, y_offset)
+        button.setParent(parent)
+        button.clicked.connect(action)
+        
+        button.show()
+        button.setVisible(not self.buttons_hidden) # start hidden
+
+        # Store the original position of the button
+        self.original_positions[button] = button.pos()
+
+        return button
+
+    def create_menu(self, labels_actions, parent):
+        """Creates a menu with buttons and sets their action using the create_button method."""
+       
+        y_start = 100
+        y_increment = 45
+        
         for i, (label, action) in enumerate(labels_actions):
             y_position = y_start + i * y_increment
-            self.main_menu_buttons.append(self.create_button(label, y_position, action))
+            self.main_menu_buttons.append(self.create_button(label, y_position, action, parent))
+        
+        
     
+    def open_sub_menu(self, new_menu_buttons):
+        # Convert the new_menu_buttons list to a tuple to use as a dictionary key
+        menu_key = tuple(label for label, action in new_menu_buttons)
+
+        # Check if the submenu already exists
+        if menu_key in self.submenus:
+            submenu = self.submenus[menu_key]
+            # Store the current widget in the menu history
+            self.menu_history.append(self.stack.currentWidget())
+            self.stack.setCurrentWidget(submenu)
+            print("previous menu found")
+            print(f"Switched to existing submenu: {submenu.name}")
+            return
+
+        # Otherwise, create a new submenu
+        submenu = QWidget()
+        submenu.menu_buttons = new_menu_buttons  # Store buttons in widget
+        submenu.name = f"Submenu {self.stack.count()}"  # Assign a name to the submenu
+        self.stack.addWidget(submenu)
+
+        # Store the current widget in the menu history
+        self.menu_history.append(self.stack.currentWidget())
+
+        # Store the new submenu in the dictionary
+        self.submenus[menu_key] = submenu
+
+        # Create and add menu buttons inside the submenu
+        self.create_menu(new_menu_buttons + [("Back", lambda: self.go_back())], submenu)
+
+        self.stack.setCurrentWidget(submenu)
+        print(f"Created and switched to new submenu: {submenu.name}")
+
+
+    def go_back(self):
+        """Goes back to the previous menu in the stack."""
+        if self.menu_history:
+            previous_submenu = self.menu_history.pop()
+            self.stack.setCurrentWidget(previous_submenu)
+            print(f"Switched back to submenu: {previous_submenu.name}")
+            print(self.menu_history)
+
     def open_settings_menu(self):
         """Opens the settings menu."""
         self.settings_menu.stack.setCurrentWidget(self.settings_menu.main_page)

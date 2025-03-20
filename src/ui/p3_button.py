@@ -4,8 +4,8 @@ from PySide6.QtCore import QPropertyAnimation, QSize, QTimer, QPointF, Qt
 import random, math
 
 class P3Button(QPushButton):
-    def __init__(self, text, game_menu, base_text_color = None, color_variation = None, text_opacity = None):
-        super().__init__(text)
+    def __init__(self, text, parent, game_menu, base_text_color = None, color_variation = None, text_opacity = None):
+        super().__init__(text, parent)
 
         self.game_menu = game_menu # Store reference to the GameMenu
         self.show_original_text = True # Tracks if text should be shown
