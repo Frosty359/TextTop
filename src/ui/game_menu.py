@@ -119,8 +119,8 @@ class GameMenu(QWidget):
     def initUI(self):
         self.setWindowTitle("TextTop")
         self.setGeometry(50, 50, 800, 800)
-        self.setWindowFlag(Qt.FramelessWindowHint) # Remove window borders
-        self.setWindowFlag(Qt.WindowStaysOnBottomHint) # Keep the window behind all other windows
+        self.setWindowFlag(Qt.FramelessWindowHint # Remove window borders
+                           | Qt.WindowStaysOnBottomHint) 
         self.setAttribute(Qt.WA_TranslucentBackground) # Make window background transparent
         self.setStyleSheet("background-color: rgba(0, 0, 0, 0.01);")  # Almost Fully transparent
 
@@ -136,40 +136,52 @@ class GameMenu(QWidget):
         self.main_menu.name = "Main_menu"
         self.stack.addWidget(self.main_menu)
 
-        buttons = [
-            ("Browser", lambda: subprocess.Popen("C:\\Program Files\\Opera\\opera.exe")),
-            ("Files", lambda: print("Open Files")),
-            ("Adrenalin", lambda: print("Open Amd")),
-            ("Games", lambda: self.open_sub_menu([
-                ("Game 1", lambda: print("Open Game 1")),
-                ("Game 2", lambda: print("Open Game 2")),
-                ("Game 3", lambda: print("Open Game 3")),
-                ("test", lambda: self.open_sub_menu([
-                    ("test 1", lambda: print("Open Game 1")),
-                    ("test 2", lambda: print("Open Game 2")),
-                    ("test 3", lambda: print("Open Game 3")),
-                ])),
-            ])),
-            ("test", lambda: self.open_sub_menu([
-                    ("test 1", lambda: print("Open Game 1")),
-                    ("test 2", lambda: print("Open Game 2")),
-                    ("test 3", lambda: print("Open Game 3")),
-                ])),
-            ("Discord", lambda: print("Open discord")),
-            ("VsCode", lambda: print("Open vscode")),
-            ("Uninstaller", lambda: print("Open revo")),
-            ("Trash", lambda: print("Open trash")),
-            ("Settings", self.open_settings_menu),
-            ("System", lambda: print("Open system settings")),
-            ("Exit", self.close)
-        ]
+        buttons = []
         self.main_menu_buttons = []
         self.create_menu(buttons, self.main_menu)
         # Store the current widget in the menu history
         self.menu_history.append(self.stack.currentWidget())
 
         self.stack.setCurrentWidget(self.main_menu)
+    
+    def update_game_menu_buttons(self, button_data):
+        """Updates the buttons in the main menu based on the new settings."""
+        # Clear existing buttons
+        for button in self.main_menu_buttons:
+            button.deleteLater()
 
+        #print("button data in menu: ", button_data)
+
+        def process_action(label, action):
+            """Processes actions to correctly wrap them in lambdas."""
+            if label == "Settings":
+                return self.open_settings_menu
+            elif label == "Exit":
+                return self.close
+            elif isinstance(action, str):  # Handle file paths
+                #print("heres action: ", action)
+                return lambda: subprocess.Popen(str(action))
+            elif isinstance(action, list):  # Handle nested submenus
+                return lambda: self.open_sub_menu([
+                    (sub_label, process_action(sub_label, sub_action))
+                    for sub_label, sub_action in action
+                ])
+            elif callable(action):  # If action is already callable
+                return action
+            else:
+                #print(f"Unknown action type for {label}")
+                return lambda: None
+
+        # Process and convert button data
+        #print("Button data:", button_data)
+        new_button_data = [
+            (label, process_action(label, action)) for label, action in button_data
+        ]
+
+        self.main_menu_buttons.clear()
+        self.create_menu(new_button_data, self.main_menu)
+        self.stack.setCurrentWidget(self.main_menu)
+        
     def create_button(self, label, y_offset, action, parent):
         """Creates a TriangleButton, and dynamically positions it"""
         button = P3Button(label, parent, self)
@@ -201,8 +213,6 @@ class GameMenu(QWidget):
         for i, (label, action) in enumerate(labels_actions):
             y_position = y_start + i * y_increment
             self.main_menu_buttons.append(self.create_button(label, y_position, action, parent))
-        
-        
     
     def open_sub_menu(self, new_menu_buttons):
         # Convert the new_menu_buttons list to a tuple to use as a dictionary key
@@ -214,8 +224,8 @@ class GameMenu(QWidget):
             # Store the current widget in the menu history
             self.menu_history.append(self.stack.currentWidget())
             self.stack.setCurrentWidget(submenu)
-            print("previous menu found")
-            print(f"Switched to existing submenu: {submenu.name}")
+            #print("previous menu found")
+            #print(f"Switched to existing submenu: {submenu.name}")
             return
 
         # Otherwise, create a new submenu
@@ -232,9 +242,9 @@ class GameMenu(QWidget):
 
         # Create and add menu buttons inside the submenu
         self.create_menu(new_menu_buttons + [("Back", lambda: self.go_back())], submenu)
-
+        self.settings_menu.color_settings.apply_settings()
         self.stack.setCurrentWidget(submenu)
-        print(f"Created and switched to new submenu: {submenu.name}")
+        #print(f"Created and switched to new submenu: {submenu.name}")
 
 
     def go_back(self):
@@ -242,8 +252,8 @@ class GameMenu(QWidget):
         if self.menu_history:
             previous_submenu = self.menu_history.pop()
             self.stack.setCurrentWidget(previous_submenu)
-            print(f"Switched back to submenu: {previous_submenu.name}")
-            print(self.menu_history)
+            #print(f"Switched back to submenu: {previous_submenu.name}")
+            #print(self.menu_history)
 
     def open_settings_menu(self):
         """Opens the settings menu."""
@@ -254,11 +264,19 @@ class GameMenu(QWidget):
         """Applies the selected color, variation, and opacity to all buttons."""
         for button in self.main_menu_buttons:
             button.base_text_color = text_color
-            
             button.color_variation = variation
             button.text_opacity = opacity
             button.original_text_color = button.generate_color()
             button.update()
+        
+        # Apply color settings to buttons in all submenus
+        for menu_key, submenu in self.submenus.items():
+            for button in submenu.findChildren(P3Button):
+                button.base_text_color = text_color
+                button.color_variation = variation
+                button.text_opacity = opacity
+                button.original_text_color = button.generate_color()
+                button.update()
         
         #update overlay
         self.overlay.hover_text_color = hover_color
