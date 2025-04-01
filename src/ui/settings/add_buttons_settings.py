@@ -152,7 +152,7 @@ class DraggableListWidget(QListWidget):
         else:
             super().dropEvent(event) # Fallback to default if needed
 
-class ButtonSettings(QWidget):
+class AddButtonSettings(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.parent = parent

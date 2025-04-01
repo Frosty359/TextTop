@@ -1,9 +1,9 @@
 from PySide6.QtWidgets import QWidget, QStackedWidget, QApplication
 from PySide6.QtCore import QTimer, QPoint, QEvent, Qt, QEasingCurve
 from PySide6.QtGui import QFontMetrics, QColor
-from .settings.settings_menu import SettingsMenu
-from .p3_button import P3Button
-from .p3_overlay import P3Overlay
+from .settings_menu import SettingsMenu
+from .Buttons.Persona_3.p3_button import P3Button
+from .Buttons.Persona_3.p3_overlay import P3Overlay
 import subprocess
 import random
 
@@ -149,6 +149,8 @@ class GameMenu(QWidget):
         # Clear existing buttons
         for button in self.main_menu_buttons:
             button.deleteLater()
+        
+        self.submenus = {} # resets submenus
 
         #print("button data in menu: ", button_data)
 
@@ -242,7 +244,7 @@ class GameMenu(QWidget):
 
         # Create and add menu buttons inside the submenu
         self.create_menu(new_menu_buttons + [("Back", lambda: self.go_back())], submenu)
-        self.settings_menu.color_settings.apply_settings()
+        #self.settings_menu.color_settings.apply_settings() need to find a way to change colors in settings menu
         self.stack.setCurrentWidget(submenu)
         #print(f"Created and switched to new submenu: {submenu.name}")
 

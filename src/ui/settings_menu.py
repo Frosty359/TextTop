@@ -1,9 +1,9 @@
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QStackedWidget, QPushButton
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont
-from .color_settings import ColorSettings
-from .move_layout_settings import MoveSettings
-from .change_buttons_settings import ButtonSettings
+from .settings.button_style_settings import ButtonStyleSettings
+from .settings.move_layout_settings import MoveSettings
+from .settings.add_buttons_settings import AddButtonSettings
 import json
 import os
 
@@ -27,14 +27,14 @@ class SettingsMenu(QWidget):
         self.stack = QStackedWidget(self)
         self.main_page = QWidget()
 
-        self.color_settings = ColorSettings(self)
+        self.style_settings = ButtonStyleSettings(self)
         self.move_settings = MoveSettings(self)
-        self.button_settings = ButtonSettings(self)
+        self.add_button_settings = AddButtonSettings(self)
 
         self.stack.addWidget(self.main_page)
-        self.stack.addWidget(self.color_settings)
+        self.stack.addWidget(self.style_settings)
         self.stack.addWidget(self.move_settings)
-        self.stack.addWidget(self.button_settings)
+        self.stack.addWidget(self.add_button_settings)
 
         layout = QVBoxLayout()
         layout.addWidget(self.stack)
@@ -45,16 +45,16 @@ class SettingsMenu(QWidget):
     def init_main_page(self):
         layout = QVBoxLayout()
 
-        change_colors_button = self.create_custom_button("Change Colors")
-        change_colors_button.clicked.connect(lambda: self.stack.setCurrentWidget(self.color_settings))
-        layout.addWidget(change_colors_button)
+        change_style_button = self.create_custom_button("Change Button Style")
+        change_style_button.clicked.connect(lambda: self.stack.setCurrentWidget(self.style_settings))
+        layout.addWidget(change_style_button)
 
         move_layout_button = self.create_custom_button("Move Text Location")
         move_layout_button.clicked.connect(lambda: self.stack.setCurrentWidget(self.move_settings))
         layout.addWidget(move_layout_button)
 
         add_buttons_button = self.create_custom_button("Add Buttons")
-        add_buttons_button.clicked.connect(lambda: self.stack.setCurrentWidget(self.button_settings))
+        add_buttons_button.clicked.connect(lambda: self.stack.setCurrentWidget(self.add_button_settings))
         layout.addWidget(add_buttons_button)
 
         self.main_page.setLayout(layout)

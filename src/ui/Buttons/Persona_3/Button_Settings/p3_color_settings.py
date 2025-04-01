@@ -162,7 +162,7 @@ class ColorSettings(QWidget):
             "blue": self.variation_input_blue.value()
         }
         opacity_value = self.opacity_slider.value()
-        self.parent.parent.apply_button_color(self.text_color, self.hover_color, self.clip_color, self.back_tri_color, self.front_tri_color, variation_value, opacity_value)
+        self.parent.parent.parent.parent.apply_button_color(self.text_color, self.hover_color, self.clip_color, self.back_tri_color, self.front_tri_color, variation_value, opacity_value)
 
         settings = {
             "text_color": self.text_color.name(),
@@ -173,10 +173,10 @@ class ColorSettings(QWidget):
             "variation": variation_value,
             "opacity": opacity_value
         }
-        self.parent.save_setting("colors", settings)
+        self.parent.save_setting("P3_colors", settings)
 
     def reset_settings(self):
-        self.parent.parent.reset_button_color()
+        self.parent.parent.parent.parent.reset_button_color()
         self.opacity_slider.setValue(self.default_opacity)
         self.update_opacity_label(self.default_opacity)
         self.update_color_button_preview(self.text_color_button, self.default_text_color)
@@ -196,7 +196,7 @@ class ColorSettings(QWidget):
 
     def load_color_settings(self):
         settings = self.parent.load_settings()
-        colors = settings.get("colors", {})
+        colors = settings.get("P3_colors", {})
         if colors:
             text_color = QColor(colors.get("text_color", "#28FFFF"))
             hover_color = QColor(colors.get("hover_color", "#000000"))
@@ -221,4 +221,4 @@ class ColorSettings(QWidget):
             self.update_color_button_preview(self.clip_color_button, clip_color)
             self.update_color_button_preview(self.back_tri_color_button, back_tri_color)
             self.update_color_button_preview(self.front_tri_color_button, front_tri_color)
-            self.parent.parent.apply_button_color(text_color, hover_color, clip_color, back_tri_color, front_tri_color, variation, opacity)
+            self.parent.parent.parent.parent.apply_button_color(text_color, hover_color, clip_color, back_tri_color, front_tri_color, variation, opacity)
