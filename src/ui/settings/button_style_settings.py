@@ -1,6 +1,4 @@
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QComboBox, QHBoxLayout
-from PySide6.QtCore import Qt
-from PySide6.QtGui import QColor, QFont
 from ui.Buttons.Persona_3.p3_settings_menu import ButtonSettingsMenu
 import os
 import json

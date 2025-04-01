@@ -2,6 +2,7 @@ from PySide6.QtWidgets import QWidget, QVBoxLayout, QStackedWidget, QPushButton
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont
 from .Button_Settings.p3_color_settings import ColorSettings
+from .Button_Settings.p3_animation_settings import AnimationSettings
 import json
 import os
 
@@ -26,10 +27,11 @@ class ButtonSettingsMenu(QWidget):
         self.main_page = QWidget()
 
         self.color_settings = ColorSettings(self)
+        self.animation_settings = AnimationSettings(self)
 
         self.stack.addWidget(self.main_page)
         self.stack.addWidget(self.color_settings)
-    
+        self.stack.addWidget(self.animation_settings)
 
         layout = QVBoxLayout()
         layout.addWidget(self.stack)
@@ -43,6 +45,10 @@ class ButtonSettingsMenu(QWidget):
         change_colors_button = self.create_custom_button("Change Colors")
         change_colors_button.clicked.connect(lambda: self.stack.setCurrentWidget(self.color_settings))
         layout.addWidget(change_colors_button)
+
+        change_animation_button = self.create_custom_button("Change Animations")
+        change_animation_button.clicked.connect(lambda: self.stack.setCurrentWidget(self.animation_settings))
+        layout.addWidget(change_animation_button)
 
         self.main_page.setLayout(layout)
 

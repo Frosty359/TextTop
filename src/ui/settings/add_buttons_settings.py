@@ -1,6 +1,6 @@
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QPushButton, QCheckBox, QHBoxLayout, QSpinBox, QLabel, QDoubleSpinBox, QListWidget, QFileDialog, QListWidgetItem, QLineEdit, QDialogButtonBox, QDialog, QApplication, QSpacerItem,QSizePolicy
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QPushButton, QCheckBox, QHBoxLayout, QLabel, QListWidget, QFileDialog, QListWidgetItem, QLineEdit, QDialogButtonBox, QDialog, QSpacerItem,QSizePolicy
 from PySide6.QtCore import Qt, Signal, QMimeData
-from PySide6.QtGui import QFont, QDrag
+from PySide6.QtGui import QDrag
 import json
 
 
@@ -157,9 +157,6 @@ class AddButtonSettings(QWidget):
         super().__init__(parent)
         self.parent = parent
 
-        self.default_wave = (0.15, 0.75, 0.15, 75) #stength, amp, freq, update freq
-        self.wave_switch = True
-
         self.buttons = []
 
         self.load_settings() # Load and convert settings
@@ -169,43 +166,11 @@ class AddButtonSettings(QWidget):
     def initUI(self):
         layout = QVBoxLayout()
 
-        self.wave_switch_check = QCheckBox("Toggle Wave Animation")
-        self.wave_switch_check.setFont(QFont("Arial", 14))  # Set font size to 14
-        self.wave_switch_check.setChecked(self.wave_switch)
-        self.wave_switch_check.stateChanged.connect(self.toggle_wave_switch)
-        layout.addWidget(self.wave_switch_check)
-
-        self.variation_label = QLabel("Set Wave settings (strength, amplitude, frequency, update frequency ms)", self)
-        layout.addWidget(self.variation_label)
-
-        wave_settings_layout = QHBoxLayout()
-        self.wave_strength_input = QDoubleSpinBox(self)
-        self.wave_strength_input.setRange(0.00, 10.00)
-        self.wave_strength_input.setDecimals(2)
-        self.wave_strength_input.setSingleStep(0.01)
-        self.wave_strength_input.setValue(self.default_wave[0])
-        wave_settings_layout.addWidget(self.wave_strength_input)
-
-        self.wave_amplitude_input = QDoubleSpinBox(self)
-        self.wave_amplitude_input.setRange(0.00, 10.00)
-        self.wave_amplitude_input.setDecimals(2)
-        self.wave_amplitude_input.setSingleStep(0.01)
-        self.wave_amplitude_input.setValue(self.default_wave[1])
-        wave_settings_layout.addWidget(self.wave_amplitude_input)
-
-        self.wave_frequency_input = QDoubleSpinBox(self)
-        self.wave_frequency_input.setRange(0.00, 10.00)
-        self.wave_frequency_input.setDecimals(2)
-        self.wave_frequency_input.setSingleStep(0.01)
-        self.wave_frequency_input.setValue(self.default_wave[2])
-        wave_settings_layout.addWidget(self.wave_frequency_input)
-
-        self.wave_update_frequency_input = QSpinBox(self)
-        self.wave_update_frequency_input.setRange(0, 1000)
-        self.wave_update_frequency_input.setValue(self.default_wave[3])
-        wave_settings_layout.addWidget(self.wave_update_frequency_input)
-
-        layout.addLayout(wave_settings_layout)
+        # Add list Label
+        list_label = QLabel("Add (+), Delete (x), and Reorder (drag) Buttons and Menus\n", self)
+        list_label.setStyleSheet("color: white; font-size: 17px;")
+        list_label.setAlignment(Qt.AlignCenter)  # Center the label text
+        layout.addWidget(list_label)
 
         # Button List Preview
         self.button_list = DraggableListWidget(self)
@@ -215,7 +180,7 @@ class AddButtonSettings(QWidget):
         layout.addWidget(self.button_list)
         
         # Add Button
-        add_button = QPushButton("Add Button")
+        add_button = QPushButton("+ Add Button")
         add_button.clicked.connect(self.add_button)
         layout.addWidget(add_button)
 
@@ -233,10 +198,7 @@ class AddButtonSettings(QWidget):
 
         self.setLayout(layout)
 
-    def toggle_wave_switch(self, state):
-        self.wave_switch = bool(state)
-    
-    def add_button(self, parent_action = None):
+    def add_button(self, parent_action = None, parent_name = None):
         
         self.buttons = self.get_button_data()
         # Step 1: Create a custom dialog for button name and submenu option
@@ -281,7 +243,7 @@ class AddButtonSettings(QWidget):
 
         if isinstance(parent_action, list):
             # Add the new button to the parent submenu's action list
-            parent_list = self.find_parent_list(self.buttons, parent_action)
+            parent_list = self.find_parent_list(self.buttons, parent_action, parent_name)
             if parent_list is not None:
                 parent_list.append((name, action))
             #else:
@@ -298,13 +260,13 @@ class AddButtonSettings(QWidget):
         #print(self.get_button_data())
         self.refresh_button_list()
     
-    def find_parent_list(self, button_list, parent_action):
+    def find_parent_list(self, button_list, parent_action, parent_name):
         for button in button_list:
             name, action = button
-            if isinstance(action, list) and action == parent_action:
+            if isinstance(action, list) and action == parent_action and name == parent_name:
                 return action
             if isinstance(action, list):
-                result = self.find_parent_list(action, parent_action)
+                result = self.find_parent_list(action, parent_action, parent_name)
                 if result is not None:
                     return result
         return None
@@ -312,6 +274,8 @@ class AddButtonSettings(QWidget):
     def remove_button(self, item):
         row = self.button_list.row(item)
         self.button_list.takeItem(row)
+        self.buttons = self.get_button_data()
+        
         
     def refresh_button_list(self):
         self.button_list.clear()  # Clear the QListWidget
@@ -358,7 +322,7 @@ class AddButtonSettings(QWidget):
         if isinstance(action, list):
             plus_button = QPushButton("+")
             plus_button.setFixedSize(20, 20)
-            plus_button.clicked.connect(lambda: self.add_button(action))
+            plus_button.clicked.connect(lambda: self.add_button(action, name))
             item_layout.addWidget(plus_button)
 
             # Add sub-buttons with increased indentation
@@ -472,7 +436,6 @@ class AddButtonSettings(QWidget):
 
         #print(f"Attempting to move/remove these original items: {items_to_move_original}")
 
-
         # 1. Reconstruct the nested structure that was dragged (using original tuples)
         #    Focus on the top-level item(s) in the drag operation.
         dragged_structure_alt = []
@@ -483,7 +446,6 @@ class AddButtonSettings(QWidget):
             dragged_structure_alt.append(first_item_original_tuple)
 
         #print(f"Reconstructed dragged structure to insert: {dragged_structure_alt}")
-
 
         # 2. Remove original items from self.buttons using ROBUST comparison
         items_to_remove_copy = list(items_to_move_original) # Use original tuples for removal search
@@ -542,7 +504,6 @@ class AddButtonSettings(QWidget):
         #if items_to_remove_copy:
              #print(f"Warning: Failed to remove some items: {items_to_remove_copy}")
 
-
         # 3. Find insertion point in the *modified* self.buttons structure
         # (Keep the existing find_insertion_point and count_visual_rows_recursive functions)
         def find_insertion_point(button_list, current_row_index_ref, target_row):
@@ -600,7 +561,6 @@ class AddButtonSettings(QWidget):
                 # --- Advance counter past the current item and its children ---
                 current_row_index_ref[0] += total_rows_for_item_and_children
 
-
             # If loop finishes, the target_row is after all items processed at this level.
             # This check ensures we handle dropping at the very end.
             # Note: current_row_index_ref[0] now reflects the row number AFTER the last item of this list.
@@ -611,7 +571,6 @@ class AddButtonSettings(QWidget):
             # Should ideally not be reached if target_row is valid and logic is correct
             #print(f"  WARN: find_insertion_point reached unexpected state. Target: {target_row}, Current Index: {current_row_index_ref[0]}")
             return None, -1 # Indicate failure
-
 
         # Make sure count_visual_rows_recursive is defined within ButtonSettings or accessible
         def count_visual_rows_recursive(button_list):
@@ -624,8 +583,6 @@ class AddButtonSettings(QWidget):
 
         # Ensure the call to find_insertion_point uses a list for the mutable index
         insertion_list, insertion_index = find_insertion_point(self.buttons, [0], target_row) # Pass [0]
-
-
 
         # 4. Insert the reconstructed dragged structure
         if insertion_list is not None:
@@ -646,7 +603,6 @@ class AddButtonSettings(QWidget):
         #print("Refreshing button list view...")
         self.refresh_button_list()
 
- 
     def get_button_data(self):
         button_data = []
         stack = []
@@ -682,13 +638,7 @@ class AddButtonSettings(QWidget):
         return button_data
 
     def apply_settings(self):
-        wave_settings = {
-            "strength":  self.wave_strength_input.value(),
-            "amplitude": self.wave_amplitude_input.value(),
-            "frequency": self.wave_frequency_input.value(),
-            "update_frequency": self.wave_update_frequency_input.value()
-        }
-
+        
         #print()
         #print("heres button data:", self.get_button_data())
         #print("button list", self.buttons)
@@ -700,7 +650,6 @@ class AddButtonSettings(QWidget):
         # Update the GameMenu with the new button data
         self.parent.parent.update_game_menu_buttons(button_data)
 
-        #print(wave_settings)
         return
 
     def reset_settings(self):
@@ -736,7 +685,6 @@ class AddButtonSettings(QWidget):
 
         self.parent.parent.update_game_menu_buttons(self.buttons)
         
-    
     def _convert_to_tuples_recursive(self, data):
         """
         Recursively converts lists representing button entries back to tuples
