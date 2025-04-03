@@ -1,5 +1,6 @@
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QComboBox, QHBoxLayout
 from ui.Buttons.Persona_3.p3_settings_menu import ButtonSettingsMenu
+from ui.utils.save_n_load_json import SaveNLoad
 import os
 import json
 
@@ -10,6 +11,7 @@ class ButtonStyleSettings(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.parent = parent
+        self.save_n_load = SaveNLoad()
         self.initUI()
     
     def initUI(self):
@@ -87,7 +89,7 @@ class ButtonStyleSettings(QWidget):
 
     def load_current_style(self):
         """Loads the current selected style from the settings."""
-        settings = self.load_settings()
+        settings = self.save_n_load.load_settings()
         current_style = settings.get("current_style", "")
         if current_style in [self.style_dropdown.itemText(i) for i in range(self.style_dropdown.count())]:
             index = self.style_dropdown.findText(current_style)
@@ -98,24 +100,5 @@ class ButtonStyleSettings(QWidget):
     def change_style(self, index):
         """Handles changing the style when a new folder is selected."""
         selected_style = self.style_dropdown.currentText()
-        self.save_setting("current_style", selected_style)
+        self.save_n_load.save_setting("current_style", selected_style)
         print(f"Style changed to: {selected_style}")
-
-    def load_settings(self):
-        """Loads settings from JSON file, returns an empty dict if file does not exist."""
-        if os.path.exists(SETTINGS_FILE):
-            try:
-                with open(SETTINGS_FILE, "r") as file:
-                    return json.load(file)
-            except json.JSONDecodeError:
-                print("Error: Corrupted settings file, resetting...")
-                return {}
-        return {}
-
-    def save_setting(self, key, value):
-        """Updates a single setting in the JSON file."""
-        settings = self.load_settings()
-        settings[key] = value
-        with open(SETTINGS_FILE, "w") as file:
-            json.dump(settings, file, indent=4)
-

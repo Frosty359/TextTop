@@ -1,6 +1,7 @@
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QPushButton, QCheckBox
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont
+from ui.utils.save_n_load_json import SaveNLoad
 
 class MoveSettings(QWidget):
     def __init__(self, parent=None):
@@ -10,7 +11,9 @@ class MoveSettings(QWidget):
         self.default_window_size = (50, 50, 800, 800)
         self.move_mode = False
 
+
         self.initUI()
+        self.save_n_load = SaveNLoad()
         self.load_geometry_settings()
 
     def initUI(self):
@@ -50,7 +53,7 @@ class MoveSettings(QWidget):
             "height": window_geometry.height(),
         }
 
-        self.parent.save_setting("window_geometry", settings)
+        self.save_n_load.save_setting("window_geometry", settings)
 
         self.move_mode = False
         self.move_mode_check.setChecked(False)
@@ -68,11 +71,11 @@ class MoveSettings(QWidget):
             "width": self.default_window_size[2],
             "height": self.default_window_size[3],
         }
-        self.parent.save_setting("window_geometry", default_settings)
+        self.save_n_load.save_setting("window_geometry", default_settings)
 
     
     def load_geometry_settings(self):
-        settings = self.parent.load_settings()
+        settings = self.save_n_load.load_settings()
         window_geometry = settings.get("window_geometry", {})
         if window_geometry:
             x = window_geometry.get("x", self.default_window_size[0])

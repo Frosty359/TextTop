@@ -1,6 +1,7 @@
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QPushButton, QCheckBox, QHBoxLayout, QLabel, QListWidget, QFileDialog, QListWidgetItem, QLineEdit, QDialogButtonBox, QDialog, QSpacerItem,QSizePolicy
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QPushButton, QCheckBox, QHBoxLayout, QLabel, QListWidget, QFileDialog, QListWidgetItem, QLineEdit, QDialogButtonBox, QDialog, QSpacerItem, QSizePolicy, QButtonGroup
 from PySide6.QtCore import Qt, Signal, QMimeData
 from PySide6.QtGui import QDrag
+from ui.utils.save_n_load_json import SaveNLoad
 import json
 
 
@@ -159,6 +160,7 @@ class AddButtonSettings(QWidget):
 
         self.buttons = []
 
+        self.save_n_load = SaveNLoad()
         self.load_settings() # Load and convert settings
 
         self.initUI()
@@ -208,15 +210,43 @@ class AddButtonSettings(QWidget):
         dialog_layout = QVBoxLayout(dialog)
         name_label = QLabel("Enter the name for the button:")
         name_input = QLineEdit()
+        name_input.setPlaceholderText("Button Name")
+
+        app_checkbox = QCheckBox("Open App")
+        app_checkbox.setChecked(True)
         submenu_checkbox = QCheckBox("Open Submenu")
         submenu_checkbox.setChecked(False)
+        system_checkbox = QCheckBox("Open System Settings")
+        system_checkbox.setChecked(False)
+        trash_checkbox = QCheckBox("Open Recycle Bin")
+        trash_checkbox.setChecked(False)
+        custom_checkbox = QCheckBox("Open Custom")
+        custom_checkbox.setChecked(False)
+        custom_input = QLineEdit()
+        custom_input.setVisible(False)
+        custom_input.setPlaceholderText("Subprocess Open: Path")
+        
+        check_group = QButtonGroup(self)
+        check_group.setExclusive(True)
+        check_group.addButton(app_checkbox)
+        check_group.addButton(submenu_checkbox)
+        check_group.addButton(system_checkbox)
+        check_group.addButton(trash_checkbox)
+        check_group.addButton(custom_checkbox)
+
         dialog_buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
 
         dialog_layout.addWidget(name_label)
         dialog_layout.addWidget(name_input)
+        dialog_layout.addWidget(app_checkbox)
         dialog_layout.addWidget(submenu_checkbox)
+        dialog_layout.addWidget(system_checkbox)
+        dialog_layout.addWidget(trash_checkbox)
+        dialog_layout.addWidget(custom_checkbox)
+        dialog_layout.addWidget(custom_input)
         dialog_layout.addWidget(dialog_buttons)
 
+        custom_checkbox.stateChanged.connect(lambda: self.toggle_line_edit(custom_checkbox, custom_input))
         dialog_buttons.accepted.connect(dialog.accept)
         dialog_buttons.rejected.connect(dialog.reject)
 
@@ -228,7 +258,7 @@ class AddButtonSettings(QWidget):
             return  # Exit if name is empty
 
         # Step 3: Ask user for file path if not opening a submenu
-        if not submenu_checkbox.isChecked():
+        if app_checkbox.isChecked():
             file_path, ok = QFileDialog.getOpenFileName(self, "Select a File")
             if not ok or not file_path:
                 return  # Exit if canceled
@@ -238,6 +268,12 @@ class AddButtonSettings(QWidget):
         # Step 4: Create a new list item with name and file path or submenu action
         if submenu_checkbox.isChecked():
             action = []
+        elif trash_checkbox.isChecked():
+            action = "explorer.exe shell:RecycleBinFolder"
+        elif system_checkbox.isChecked():
+            action = "explorer.exe ms-settings:"
+        elif custom_checkbox.isChecked():
+            action = custom_input.text()
         else:
             action = file_path
 
@@ -270,6 +306,13 @@ class AddButtonSettings(QWidget):
                 if result is not None:
                     return result
         return None
+    
+    def toggle_line_edit(self, check, line_edit):
+        """Show or hide the QLineEdit depending on checkbox state"""
+        if check.isChecked():
+            line_edit.setVisible(True)
+        else:
+            line_edit.setVisible(False)
         
     def remove_button(self, item):
         row = self.button_list.row(item)
@@ -645,7 +688,7 @@ class AddButtonSettings(QWidget):
 
         button_data = self.get_button_data()
         self.buttons = button_data
-        self.parent.save_setting("buttons", button_data)
+        self.save_n_load.save_setting("buttons", button_data)
 
         # Update the GameMenu with the new button data
         self.parent.parent.update_game_menu_buttons(button_data)
@@ -660,12 +703,12 @@ class AddButtonSettings(QWidget):
         
         self.refresh_button_list()
         self.parent.parent.update_game_menu_buttons(self.buttons)
-        self.parent.save_setting("buttons", self.buttons)
+        self.save_n_load.save_setting("buttons", self.buttons)
         return
     
     def load_settings(self):
         """Loads button settings from the parent and converts lists back to tuples."""
-        settings = self.parent.load_settings() # Load raw settings from parent
+        settings = self.save_n_load.load_settings() # Load raw settings from parent
         # Get the raw 'buttons' data, which might contain lists instead of tuples
         raw_buttons_data = settings.get("buttons", []) # Default to empty list
 

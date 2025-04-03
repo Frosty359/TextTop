@@ -1,10 +1,11 @@
 from PySide6.QtWidgets import QWidget
 from PySide6.QtCore import QPropertyAnimation, QPoint, Property, Qt, QEasingCurve, QTimer, QPointF
 from PySide6.QtGui import QPainter, QColor, QPolygon, QFont, QPainterPath, QTransform
+from ui.utils.save_n_load_json import SaveNLoad
 import random
 
 class P3Overlay(QWidget):
-    def __init__(self, parent=None, hover_text_color=None, front_triangle_color=None, back_triangle_color=None, clip_text_color=None):
+    def __init__(self, parent=None):
         super().__init__(parent)
         self.setAttribute(Qt.WA_TransparentForMouseEvents) # Let mouse events pass through
         self.setFixedSize(parent.size()) # Match parent size
@@ -16,10 +17,7 @@ class P3Overlay(QWidget):
         self._text_scale = 1.0
 
         # set colors for overlay
-        self.front_triangle_color = front_triangle_color if front_triangle_color else QColor(255, 255, 255, 180)
-        self.back_triangle_color = back_triangle_color if back_triangle_color else QColor(218, 81, 209, 180)
-        self.hover_text_color = hover_text_color if hover_text_color else QColor(0, 0, 0)
-        self.clip_text_color = clip_text_color if clip_text_color else QColor(255, 0, 0)
+        self.default_colors()
 
         # Animation for text scaling effect
         self.text_animation = QPropertyAnimation(self, b"text_scale")
@@ -76,11 +74,19 @@ class P3Overlay(QWidget):
         self.back_triangle_animation.setLoopCount(1)
         self.back_triangle_animation.finished.connect(self.on_triangle_animation_finished)
         
-     
-
         # Flag to control back triangle visibility
         self.show_back_triangle = False
         self.move_front_triangle = True
+
+        self.save_n_load = SaveNLoad()
+        self.load_settings()
+
+    def default_colors(self):
+        self.opacity = 180
+        self.front_triangle_color = QColor(255, 255, 255, self.opacity)
+        self.back_triangle_color = QColor(218, 81, 209, self.opacity)
+        self.hover_text_color = QColor(0, 0, 0)
+        self.clip_text_color = QColor(255, 0, 0)
 
     def setHoveredButton(self, button):
         """Update the hovered button and trigger animation if needed."""
@@ -299,3 +305,16 @@ class P3Overlay(QWidget):
         painter.setClipping(True)
         painter.setPen(self.clip_text_color)
         painter.drawText(x, y, text)
+    
+    def load_settings(self):
+        settings = self.save_n_load.load_settings()
+        colors = settings.get("P3_colors", {})
+        if colors:
+            self.hover_text_color = QColor(colors.get("hover_color", "#000000"))
+            self.clip_text_color = QColor(colors.get("clip_color", "#FF0000"))
+            self.back_triangle_color = QColor(colors.get("back_tri_color", "#DA51D1"))
+            self.back_triangle_color.setAlpha(self.opacity)
+            self.front_triangle_color = QColor(colors.get("front_tri_color", "#FFFFFF"))
+            self.front_triangle_color.setAlpha(self.opacity)
+            
+            self.update()

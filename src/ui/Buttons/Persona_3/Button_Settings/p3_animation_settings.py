@@ -1,6 +1,7 @@
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QSpinBox, QHBoxLayout, QCheckBox, QDoubleSpinBox
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont
+from ui.utils.save_n_load_json import SaveNLoad
 
 class AnimationSettings(QWidget):
     def __init__(self, parent=None):

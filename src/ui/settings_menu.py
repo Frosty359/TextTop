@@ -4,11 +4,6 @@ from PySide6.QtGui import QFont
 from .settings.button_style_settings import ButtonStyleSettings
 from .settings.move_layout_settings import MoveSettings
 from .settings.add_buttons_settings import AddButtonSettings
-import json
-import os
-
-SETTINGS_FILE = "C:/Users/max03/Downloads/VS Programs/TextTop/config/texttop_settings.json"
-
 
 class SettingsMenu(QWidget):
     def __init__(self, parent=None):
@@ -78,21 +73,3 @@ class SettingsMenu(QWidget):
             }
         """)
         return button
-
-    def load_settings(self):
-        """Loads settings from JSON file, returns an empty dict if the file does not exist."""
-        if os.path.exists(SETTINGS_FILE):
-            try:
-                with open(SETTINGS_FILE, "r") as file:
-                    return json.load(file)
-            except json.JSONDecodeError:
-                print("Error: Corrupted settings file, resetting...")
-                return {}
-        return {}
-
-    def save_setting(self, key, value):
-        """Updates a single setting in the JSON file without overwriting other settings."""
-        settings = self.load_settings()
-        settings[key] = value  # Update only the given setting
-        with open(SETTINGS_FILE, "w") as file:
-            json.dump(settings, file, indent=4)  # Pretty-print for readability

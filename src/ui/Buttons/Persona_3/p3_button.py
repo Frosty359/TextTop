@@ -1,10 +1,11 @@
 from PySide6.QtWidgets import QPushButton, QGraphicsOpacityEffect
 from PySide6.QtGui import QColor, QFont, QPainter, QFontMetrics, QPainterPath
 from PySide6.QtCore import QPropertyAnimation, QSize, QTimer, QPointF, Qt
+from ui.utils.save_n_load_json import SaveNLoad
 import random, math
 
 class P3Button(QPushButton):
-    def __init__(self, text, parent, game_menu, base_text_color = None, color_variation = None, text_opacity = None):
+    def __init__(self, text, parent, game_menu):
         super().__init__(text, parent)
 
         self.game_menu = game_menu # Store reference to the GameMenu
@@ -14,23 +15,8 @@ class P3Button(QPushButton):
         self.original_text = text
         self.setText("")
 
-        # Generate a random color for the button
-        self.base_text_color = base_text_color if base_text_color else QColor(40, 255, 255)
-        self.color_variation = color_variation if color_variation else {
-            "red": 30,
-            "green": 50,
-            "blue": 30
-        }
-        self.text_opacity = text_opacity if text_opacity else 200
-        self.original_text_color = self.generate_color()
-
-        # Set font size explicitly to prevent small text
-        self.font_size = 50
-        self.hover_font_size = self.font_size * 1.3 # Increased font size on hover
-        self.font = QFont("Roboto", self.font_size, QFont.Black)
-
-        # Generate a random text rotation angle
-        self.text_rotation_angle = random.uniform(-7, 7)
+        self.default_color()
+        self.default_size()
 
         # Set button style
         self.setStyleSheet("""
@@ -62,7 +48,29 @@ class P3Button(QPushButton):
         self.wave_update_frequency = 75  # Update frequency
         self.wave_timer = QTimer(self)
         self.wave_timer.timeout.connect(self.update_wave)
-        #self.wave_timer.start(self.wave_update_frequency) 
+        #self.wave_timer.start(self.wave_update_frequency)
+        self.save_n_load = SaveNLoad()
+        self.load_settings()
+    
+    def default_color(self):
+        # Generate a random color for the button
+        self.base_text_color =  QColor(40, 255, 255)
+        self.color_variation =  {
+            "red": 30,
+            "green": 50,
+            "blue": 30
+        }
+        self.text_opacity = 200
+        self.original_text_color = self.generate_color()
+    
+    def default_size(self):
+        # Set font size explicitly to prevent small text
+        self.font_size = 50
+        self.hover_font_size = self.font_size * 1.3 # Increased font size on hover
+        self.font = QFont("Roboto", self.font_size, QFont.Black)
+
+        # Generate a random text rotation angle
+        self.text_rotation_angle = random.uniform(-7, 7)
 
     def update_wave(self):
         self.wave_offset += self.wave_strength  
@@ -180,4 +188,16 @@ class P3Button(QPushButton):
     def stop_wave_animation(self):
         """Stops the wave animation."""
         self.wave_timer.stop()
+    
+    def load_settings(self):
+        settings = self.save_n_load.load_settings()
+        colors = settings.get("P3_colors", {})
+        if colors:
+            self.base_text_color = QColor(colors.get("text_color", "#28FFFF"))
+            self.color_variation = colors.get("variation", {"red": 30, "green": 50, "blue": 30})
+            self.text_opacity = colors.get("text_opacity", 200)
+            self.original_text_color = self.generate_color()
+            self.update()
+    
+        
         
