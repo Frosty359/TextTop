@@ -8,11 +8,16 @@ class AnimationSettings(QWidget):
         super().__init__(parent)
         self.parent = parent
 
+        self.default_animations()
+        
+        self.save_n_load = SaveNLoad()
+        self.initUI()
+        self.load_settings()
+    
+    def default_animations(self):
         self.default_wave = (0.15, 0.75, 0.15, 75) #stength, amp, freq, update freq
         self.wave_switch = True
 
-        self.load_settings()
-        self.initUI()
 
     def initUI(self):
         layout = QVBoxLayout()
@@ -56,7 +61,7 @@ class AnimationSettings(QWidget):
         layout.addLayout(wave_settings_layout)
 
         self.apply_button = self.parent.create_custom_button("Apply")
-        self.apply_button.clicked.connect(self.apply_settings)
+        self.apply_button.clicked.connect(self.save_settings)
         layout.addWidget(self.apply_button)
 
         self.reset_button = self.parent.create_custom_button("Reset to Default")
@@ -73,18 +78,44 @@ class AnimationSettings(QWidget):
         self.wave_switch = bool(state)
     
     
-    def apply_settings(self):
-        wave_settings = {
-            "strength":  self.wave_strength_input.value(),
-            "amplitude": self.wave_amplitude_input.value(),
-            "frequency": self.wave_frequency_input.value(),
-            "update_frequency": self.wave_update_frequency_input.value()
-        }
+    def save_settings(self):
 
-        return
+        animation_settings = {"animations":{
+            "wave switch": self.wave_switch,
+            "wave strength":  self.wave_strength_input.value(),
+            "wave amplitude": self.wave_amplitude_input.value(),
+            "wave frequency": self.wave_frequency_input.value(),
+            "wave update_frequency": self.wave_update_frequency_input.value()
+        }}
+
+        self.save_n_load.save_setting("P3 button", animation_settings)
+
+        self.parent.parent.parent.parent.apply_button_settings()
     
     def reset_settings(self):
-        return
+        self.default_animations()
+
+        self.wave_switch_check.setChecked(self.wave_switch)
+        self.wave_strength_input.setValue(self.default_wave[0])
+        self.wave_amplitude_input.setValue(self.default_wave[1])
+        self.wave_frequency_input.setValue(self.default_wave[2])
+        self.wave_update_frequency_input.setValue(self.default_wave[3])
+
+        self.save_settings()
 
     def load_settings(self):
-        return
+        settings = self.save_n_load.load_settings()
+        p3_settings = settings.get("P3 button", {})
+        animations = p3_settings.get("animations", {})
+        if animations:
+            self.wave_switch = animations.get("wave switch", self.wave_switch)
+            self.default_wave = (animations.get("wave strength", self.default_wave[0]), 
+                animations.get("wave amplitude", self.default_wave[1]), 
+                animations.get("wave frequency", self.default_wave[2]), 
+                animations.get("wave update_frequency", self.default_wave[3]))
+            
+            self.wave_switch_check.setChecked(self.wave_switch)
+            self.wave_strength_input.setValue(self.default_wave[0])
+            self.wave_amplitude_input.setValue(self.default_wave[1])
+            self.wave_frequency_input.setValue(self.default_wave[2])
+            self.wave_update_frequency_input.setValue(self.default_wave[3])

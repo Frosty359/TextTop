@@ -22,6 +22,11 @@ class SaveNLoad():
     def save_setting(self, key, value):
         """Updates a single setting in the JSON file without overwriting other settings."""
         settings = self.load_settings()
-        settings[key] = value  # Update only the given setting
+        # Merge nested dictionaries if key exists and both values are dicts
+        if key in settings and isinstance(settings[key], dict) and isinstance(value, dict):
+            settings[key].update(value)  # Merge the new values into the existing nested dict
+        else:
+            settings[key] = value  # Just replace if it's not a dict
+
         with open(self.settings_file, "w") as file:
             json.dump(settings, file, indent=4)  # Pretty-print for readability

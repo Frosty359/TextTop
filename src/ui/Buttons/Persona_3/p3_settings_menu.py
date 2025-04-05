@@ -3,6 +3,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont
 from .Button_Settings.p3_color_settings import ColorSettings
 from .Button_Settings.p3_animation_settings import AnimationSettings
+from .Button_Settings.p3_general_settings import GeneralSettings
 
 class ButtonSettingsMenu(QWidget):
     def __init__(self, parent=None):
@@ -23,10 +24,12 @@ class ButtonSettingsMenu(QWidget):
 
         self.color_settings = ColorSettings(self)
         self.animation_settings = AnimationSettings(self)
+        self.general_settings =  GeneralSettings(self)
 
         self.stack.addWidget(self.main_page)
         self.stack.addWidget(self.color_settings)
         self.stack.addWidget(self.animation_settings)
+        self.stack.addWidget(self.general_settings)
 
         layout = QVBoxLayout()
         layout.addWidget(self.stack)
@@ -37,6 +40,10 @@ class ButtonSettingsMenu(QWidget):
     def init_main_page(self):
         layout = QVBoxLayout()
 
+        change_general_button = self.create_custom_button("Change General Settings")
+        change_general_button.clicked.connect(lambda: self.stack.setCurrentWidget(self.general_settings))
+        layout.addWidget(change_general_button)
+
         change_colors_button = self.create_custom_button("Change Colors")
         change_colors_button.clicked.connect(lambda: self.stack.setCurrentWidget(self.color_settings))
         layout.addWidget(change_colors_button)
@@ -44,7 +51,7 @@ class ButtonSettingsMenu(QWidget):
         change_animation_button = self.create_custom_button("Change Animations")
         change_animation_button.clicked.connect(lambda: self.stack.setCurrentWidget(self.animation_settings))
         layout.addWidget(change_animation_button)
-
+        
         self.main_page.setLayout(layout)
 
     def create_custom_button(self, text):

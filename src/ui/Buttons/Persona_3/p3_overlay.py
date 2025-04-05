@@ -177,12 +177,12 @@ class P3Overlay(QWidget):
         # Store a fixed randoms for each button
         if self.hovered_button not in self.triangle_positions:
             self.triangle_positions[self.hovered_button] = {
-                "tri_rotation": (self.hovered_button.text_rotation_angle) * random.uniform(-3, 3),
-                "botL_x": random.uniform(0.05, 0.15), 
+                "tri_rotation": (self.hovered_button.text_rotation_angle) * random.uniform(-2.5, 2.5),
+                "botL_x": random.uniform(0.15, 0.25), 
                 "botL_y": random.uniform(-0.01, 0.02),
-                "botR_x": random.uniform(0.01, 0.03),
+                "botR_x": random.uniform(0.02, 0.035),
                 "botR_y": random.uniform(-0.005, 0.01),
-                "topR_x": random.uniform(0.01, 0.07),
+                "topR_x": random.uniform(0.02, 0.075),
                 "topR_y": random.uniform(0.005, 0.02)
             }
 
@@ -190,16 +190,16 @@ class P3Overlay(QWidget):
 
         # Define front triangle shape
         frontTriangle = QPolygon([
-            QPoint(button_rect.left() // 1.15, button_rect.bottom() * 1.01),
-            QPoint(button_rect.right() * 1.0, button_rect.bottom() // 1.01),
-            QPoint(button_rect.right() * 1.05, button_rect.top() // 1.01)
+            QPoint(button_rect.left() // 1.25, button_rect.bottom() * 1.01),
+            QPoint(button_rect.right() * 1.07, button_rect.bottom() // 1.01),
+            QPoint(button_rect.right() * 1.12, button_rect.top() // 1.01)
         ])
 
         # Define back triangle shape (offset)
         backTriangle = QPolygon([
-            QPoint(button_rect.left() // (1.15 + rand_vals["botL_x"]), button_rect.bottom() * (1.01 + rand_vals["botL_y"])),
-            QPoint(button_rect.right() * (1 + rand_vals["botR_x"]), button_rect.bottom() // (1.01 - rand_vals["botR_y"])),
-            QPoint(button_rect.right() * (1.05 + rand_vals["topR_x"]), button_rect.top() // (1.01 + rand_vals["topR_y"]))
+            QPoint(button_rect.left() // (1.3 + rand_vals["botL_x"]), button_rect.bottom() * (1.01 + rand_vals["botL_y"])),
+            QPoint(button_rect.right() * (1.07 + rand_vals["botR_x"]), button_rect.bottom() // (1.01 - rand_vals["botR_y"])),
+            QPoint(button_rect.right() * (1.12 + rand_vals["topR_x"]), button_rect.top() // (1.01 + rand_vals["topR_y"]))
         ])
 
         # move orgin to center

@@ -59,30 +59,13 @@ class GameMenu(QWidget):
         
         delay = 0
         for button in reversed(self.main_menu_buttons):
-            QTimer.singleShot(delay, lambda btn=button: self.animate_hide_button(btn))
-            delay += 30  # Adjust the delay as needed
-
+            original_pos = self.original_positions[button]
+            QTimer.singleShot(
+                delay, lambda btn=button, pos=original_pos: btn.hide_with_animation(pos)
+            )
+            delay += 30
+            
         self.buttons_hidden = True
-
-
-    def animate_hide_button(self, button):
-        """animates hiding a single button"""
-        
-        button.fade_animation.setStartValue(1) # Start fully visible
-        button.fade_animation.setEndValue(0)   # End fully invisible
-        button.fade_animation.setDuration(250)
-        button.fade_animation.start()          # Start fade-out animation
-        button.fade_animation.finished.connect(lambda btn=button: btn.setVisible(False)) # Hide when animation ends
-
-        start_pos = self.original_positions[button] # Get original position
-        end_pos = QPoint(start_pos.x(), start_pos.y() + 75) # Move slightly above
-        button.position_animation.setStartValue(start_pos)
-        button.position_animation.setEndValue(end_pos) # Move slightly below
-        button.position_animation.setDuration(250)
-        button.position_animation.setEasingCurve(QEasingCurve.InQuad) # Apply easing curve
-        button.position_animation.start()
-
-        button.stop_wave_animation()
 
     def show_buttons(self):
         """Shows all buttons when mouse moves."""
@@ -91,31 +74,13 @@ class GameMenu(QWidget):
 
         delay = 0
         for button in reversed(self.main_menu_buttons):
-            QTimer.singleShot(delay, lambda btn=button: self.animate_show_button(btn))
-            delay += 30  # Adjust the delay as needed
-
+            original_pos = self.original_positions[button]
+            QTimer.singleShot(
+                delay, lambda btn=button, pos=original_pos: btn.show_with_animation(pos)
+            )
+            delay += 30
         self.buttons_hidden = False
     
-    def animate_show_button(self, button):
-        """animates showing a single button"""
-
-        button.setVisible(True) # Ensure the button is visible before animation
-        button.fade_animation.setStartValue(0)
-        button.fade_animation.setEndValue(1)
-        button.fade_animation.setDuration(250)
-        button.fade_animation.start() # Start fade-in animation
-        button.fade_animation.finished.connect(lambda btn=button: btn.setVisible(True))
-
-        end_pos = self.original_positions[button] # get original position
-        start_pos = QPoint(end_pos.x(), end_pos.y() - 75) # Move back to original position
-        button.position_animation.setStartValue(start_pos)
-        button.position_animation.setEndValue(end_pos) # Move button below
-        button.position_animation.setDuration(250)
-        button.position_animation.setEasingCurve(QEasingCurve.OutQuad) # Apply easing curve
-        button.position_animation.start()
-
-        button.start_wave_animation()
-
     def initUI(self):
         self.setWindowTitle("TextTop")
         self.setGeometry(50, 50, 800, 800)

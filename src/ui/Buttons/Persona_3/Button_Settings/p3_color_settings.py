@@ -166,7 +166,7 @@ class ColorSettings(QWidget):
         }
         text_opacity_value = self.text_opacity_slider.value()
 
-        settings = {
+        settings = {"colors":{
             "text_color": self.text_color.name(),
             "hover_color": self.hover_color.name(),
             "clip_color": self.clip_color.name(),
@@ -174,8 +174,8 @@ class ColorSettings(QWidget):
             "front_tri_color": self.front_tri_color.name(),
             "variation": variation_value,
             "text_opacity": text_opacity_value
-        }
-        self.save_n_load.save_setting("P3_colors", settings)
+        }}
+        self.save_n_load.save_setting("P3 button", settings)
 
         self.parent.parent.parent.parent.apply_button_settings()
 
@@ -197,32 +197,26 @@ class ColorSettings(QWidget):
 
     def load_settings(self):
         settings = self.save_n_load.load_settings()
-        colors = settings.get("P3_colors", {})
+        p3_settings = settings.get("P3 button", {})
+        colors = p3_settings.get("colors", {})
         if colors:
-            text_color = QColor(colors.get("text_color", "#28FFFF"))
-            hover_color = QColor(colors.get("hover_color", "#000000"))
-            clip_color = QColor(colors.get("clip_color", "#FF0000"))
-            back_tri_color = QColor(colors.get("back_tri_color", "#DA51D1"))
-            front_tri_color = QColor(colors.get("front_tri_color", "#FFFFFF"))
+            self.text_color = QColor(colors.get("text_color", "#28FFFF"))
+            self.hover_color = QColor(colors.get("hover_color", "#000000"))
+            self.clip_color = QColor(colors.get("clip_color", "#FF0000"))
+            self.back_tri_color = QColor(colors.get("back_tri_color", "#DA51D1"))
+            self.front_tri_color = QColor(colors.get("front_tri_color", "#FFFFFF"))
+            self.text_opacity = colors.get("text_opacity", 200)
+
             variation = colors.get("variation", {"red": 30, "green": 50, "blue": 30})
-            text_opacity = colors.get("text_opacity", 200)
-
-            self.text_color = text_color
-            self.hover_color = hover_color
-            self.clip_color = clip_color
-            self.back_tri_color = back_tri_color
-            self.front_tri_color = front_tri_color
-            self.text_opacity = text_opacity
-
             self.variation_input_red.setValue(variation["red"])
             self.variation_input_green.setValue(variation["green"])
             self.variation_input_blue.setValue(variation["blue"])
 
-            self.text_opacity_slider.setValue(text_opacity)
+            self.text_opacity_slider.setValue(self.text_opacity)
             self.update_opacity_label(self.text_opacity_value_label, self.text_opacity)
-            self.update_color_button_preview(self.text_color_button, text_color)
-            self.update_color_button_preview(self.hover_color_button, hover_color)
-            self.update_color_button_preview(self.clip_color_button, clip_color)
-            self.update_color_button_preview(self.back_tri_color_button, back_tri_color)
-            self.update_color_button_preview(self.front_tri_color_button, front_tri_color)
+            self.update_color_button_preview(self.text_color_button, self.text_color)
+            self.update_color_button_preview(self.hover_color_button, self.hover_color)
+            self.update_color_button_preview(self.clip_color_button, self.clip_color)
+            self.update_color_button_preview(self.back_tri_color_button, self.back_tri_color)
+            self.update_color_button_preview(self.front_tri_color_button, self.front_tri_color)
             
