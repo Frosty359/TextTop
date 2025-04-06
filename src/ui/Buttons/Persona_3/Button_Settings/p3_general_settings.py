@@ -19,9 +19,9 @@ class GeneralSettings(QWidget):
         self.hover_font_size_increase = 1.3 # Increased font size on hover
         self.font = QFont("Roboto", self.font_size, QFont.Black)
 
-        # Generate a random text rotation angle
         self.text_rotation_angle = 7
-        return
+
+        self.spacing = 45 # Spacing between text and button border
     
     def initUI(self):
         layout = QVBoxLayout()
@@ -63,6 +63,18 @@ class GeneralSettings(QWidget):
         text_angle_layout.addWidget(self.text_angle_input)
 
         layout.addLayout(text_angle_layout)
+
+        spacing_layout= QHBoxLayout()
+        self.spacing_label = QLabel("Set Button Spacing:")
+        spacing_layout.addWidget(self.spacing_label)
+        
+        self.spacing_input = QDoubleSpinBox(self)
+        self.spacing_input.setRange(0, 999)
+        self.spacing_input.setDecimals(0)
+        self.spacing_input.setValue(self.spacing)
+        spacing_layout.addWidget(self.spacing_input)
+
+        layout.addLayout(spacing_layout)
         
         self.apply_button = self.parent.create_custom_button("Apply")
         self.apply_button.clicked.connect(self.save_settings)
@@ -83,7 +95,8 @@ class GeneralSettings(QWidget):
         general_settings = {"general":{
             "font size": self.font_size_input.value(),
             "hover size increase": self.hover_increase_input.value(),
-            "text angle": self.text_angle_input.value()
+            "text angle": self.text_angle_input.value(),
+            "spacing": self.spacing_input.value()
         }}
 
         self.save_n_load.save_setting("P3 button", general_settings)
@@ -96,6 +109,7 @@ class GeneralSettings(QWidget):
         self.font_size_input.setValue(self.font_size)
         self.hover_increase_input.setValue(self.hover_font_size_increase)
         self.text_angle_input.setValue(self.text_rotation_angle)
+        self.spacing_input.setValue(self.spacing)
 
         self.save_settings()
 
@@ -107,7 +121,9 @@ class GeneralSettings(QWidget):
             self.font_size = general.get("font size", self.font_size)
             self.hover_font_size_increase = general.get("hover size increase", self.hover_font_size_increase)
             self.text_rotation_angle = general.get("text angle", self.text_rotation_angle)
+            self.spacing = general.get("spacing", self.spacing)
 
             self.font_size_input.setValue(self.font_size)
             self.hover_increase_input.setValue(self.hover_font_size_increase)
             self.text_angle_input.setValue(self.text_rotation_angle)
+            self.spacing_input.setValue(self.spacing)

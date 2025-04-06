@@ -65,7 +65,6 @@ class ButtonStyleSettings(QWidget):
         # Add style layout to main layout
         layout.addLayout(style_layout)
 
-
         # button settings
         self.button_settings = ButtonSettingsMenu(self)
         layout.addWidget(self.button_settings.stack)

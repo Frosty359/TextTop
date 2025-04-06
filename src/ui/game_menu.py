@@ -149,17 +149,12 @@ class GameMenu(QWidget):
         self.create_menu(new_button_data, self.main_menu)
         self.stack.setCurrentWidget(self.main_menu)
         
-    def create_button(self, label, y_offset, action, parent):
+    def create_button(self, label, iteration, action, parent):
         """Creates a TriangleButton, and dynamically positions it"""
         button = P3Button(label, parent, self)
 
-        # Get the text width for dynamic positioning
-        font_metrics = QFontMetrics(button.font)
-        text_width = font_metrics.horizontalAdvance(label)
-        left_variation = random.uniform(0, 1500 / (text_width / 7 + 1))
-        x_position = ((self.width() - text_width) // 2) - left_variation # Center the button
+        button.set_dynamic_position(iteration, self.width())
 
-        button.move(x_position, y_offset)
         button.setParent(parent)
         button.clicked.connect(action)
         
@@ -174,13 +169,9 @@ class GameMenu(QWidget):
     def create_menu(self, labels_actions, parent):
         """Creates a menu with buttons and sets their action using the create_button method."""
        
-        y_start = 100
-        y_increment = 45
-        
         for i, (label, action) in enumerate(labels_actions):
-            y_position = y_start + i * y_increment
-            self.main_menu_buttons.append(self.create_button(label, y_position, action, parent))
-    
+            self.main_menu_buttons.append(self.create_button(label, i, action, parent))
+        
     def open_sub_menu(self, new_menu_buttons):
         # Convert the new_menu_buttons list to a tuple to use as a dictionary key
         menu_key = tuple(label for label, action in new_menu_buttons)
@@ -232,15 +223,23 @@ class GameMenu(QWidget):
 
         for button in self.main_menu_buttons:
             button.load_settings()
-            
+        self.reposition_buttons(self.main_menu_buttons)
         # Apply color settings to buttons in all submenus
         for menu_key, submenu in self.submenus.items():
+            submenu_buttons = submenu.findChildren(P3Button)
             for button in submenu.findChildren(P3Button):
                 button.load_settings()
+            self.reposition_buttons(submenu_buttons)
         
         #update overlay
         self.overlay.load_settings()
         self.overlay.update()
+
+    def reposition_buttons(self, buttons_list, start_y=100):
+        """Repositions buttons based on the current spacing setting."""
+        for i, button in enumerate(buttons_list):
+            button.set_dynamic_position(i, self.width())
+            self.original_positions[button] = button.pos()
     
     def update_window_properties(self, move_mode):
         """Updates the window properties based on move mode."""
@@ -262,6 +261,38 @@ class GameMenu(QWidget):
 
             self.setGeometry(current_geometry) #resets geometry to the original
         self.show()  # Apply changes
+    
+    def reload_game_menu(self):
+        """
+        Fully reloads the GameMenu UI and reapplies settings and presets.
+        :param button_data: Preset button layout loaded from JSON.
+        """
+        # Clear submenus and history
+        self.submenus.clear()
+        self.menu_history.clear()
+
+        # Remove all widgets from the stack except the main menu
+        for i in range(self.stack.count()):
+            widget = self.stack.widget(i)
+            if widget != self.main_menu:
+                self.stack.removeWidget(widget)
+                widget.deleteLater()
+
+        # Remove buttons from main menu
+        for button in self.main_menu_buttons:
+            button.deleteLater()
+        self.main_menu_buttons.clear()
+        self.original_positions.clear()
+
+        # Reload layout
+        self.create_menu([], self.main_menu)
+
+        self.settings_menu = SettingsMenu(self)
+        self.overlay = P3Overlay(self)
+        self.overlay.show()
+
+        # Ensure main menu is shown
+        self.stack.setCurrentWidget(self.main_menu)
     
     def resizeEvent(self, event):
         super().resizeEvent(event)

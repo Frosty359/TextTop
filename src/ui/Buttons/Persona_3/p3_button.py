@@ -83,6 +83,8 @@ class P3Button(QPushButton):
         self.angle = 7
         self.text_rotation_angle = random.uniform(-self.angle, self.angle)
 
+        self.spacing = 45
+
     def update_wave(self):
         self.wave_offset += self.wave_strength  
         self.update()
@@ -233,7 +235,16 @@ class P3Button(QPushButton):
         self.fade_animation.finished.connect(lambda: self.setVisible(False))
         self.stop_animations()
 
-    
+    def set_dynamic_position(self, iteration: int, parent_width: int):
+        """Set horizontal position dynamically based on text width and randomness"""
+        font_metrics = QFontMetrics(self.font)
+        text_width = font_metrics.horizontalAdvance(self.original_text)
+        left_variation = random.uniform(0, 1500 / (text_width / 7 + 1))
+        x_position = ((parent_width - text_width) // 2) - left_variation
+
+        y_offset = (iteration * self.spacing) + 100
+        self.move(x_position, y_offset)
+
     def start_animations(self):
         if self.wave_switch:
             self.wave_timer.start(self.wave_update_frequency)
@@ -253,6 +264,7 @@ class P3Button(QPushButton):
             self.hover_font_size = self.font_size * self.hover_font_size_increase
             self.angle = general.get("text angle", self.angle)
             self.text_rotation_angle = random.uniform(-self.angle, self.angle)
+            self.spacing = general.get("spacing", self.spacing)
             self.font.setPointSize(self.font_size)
             self.updateGeometry()
             self.resize(self.sizeHint())
@@ -275,6 +287,3 @@ class P3Button(QPushButton):
                 self.stop_animations()
                 
         self.update()
-    
-        
-        

@@ -308,7 +308,8 @@ class P3Overlay(QWidget):
     
     def load_settings(self):
         settings = self.save_n_load.load_settings()
-        colors = settings.get("P3_colors", {})
+        p3_settings = settings.get("P3 button", {})
+        colors = p3_settings.get("colors", {})
         if colors:
             self.hover_text_color = QColor(colors.get("hover_color", "#000000"))
             self.clip_text_color = QColor(colors.get("clip_color", "#FF0000"))

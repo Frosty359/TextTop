@@ -10,8 +10,6 @@ if __name__ == "__main__":
 """
 things to add
 
-make and load Presets
-animation and general text in button folder
 swap buttons styles
 button widget alignemnt (left, right, center)
 transparency
