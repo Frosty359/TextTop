@@ -1,64 +1,68 @@
-# TextTopApp/TextTopApp/README.md
+# TextTop
 
-# TextTop Application
+**Turn a cluttered desktop into a video game style menu.**
 
-This project is a Python application that provides a graphical user interface (GUI) for managing various tasks through a customizable menu. The application is built using PySide6, allowing for rich UI components and animations.
+TextTop is a desktop application built with Python and PySide6 that replaces piles of icons and folders with a clean, animated list of your apps.
 
-## Project Structure
+> Built on Windows. macOS compatibility has not been tested.
 
-```
-TextTopApp
-├── src
-│   ├── __init__.py
-│   ├── main.py
-│   ├── ui
-│   │   ├── __init__.py
-│   │   ├── game_menu.py
-│   │   ├── p3_button.py
-│   │   ├── p3_overlay.py
-|   |   └── settings_menu.py
-│   └── utils
-│       ├── __init__.py
-│       └── helpers.py
-├── requirements.txt
-└── README.md
-```
-
-## Installation
-
-To set up the project, follow these steps:
-
-1. Clone the repository:
-   ```
-   git clone <repository-url>
-   cd TextTopApp
-   ```
-
-2. Install the required dependencies:
-   ```
-   pip install -r requirements.txt
-   ```
-
-## Usage
-
-To run the application, execute the following command:
-
-```
-python src/main.py
-```
-
-This will launch the application, displaying the main menu with various options.
+![TextTop demo](docs/demo.gif)
 
 ## Features
 
-- Customizable buttons with unique styles and animations.
-- Overlay effects for enhanced visual feedback.
-- Responsive design that adapts to user interactions.
+- **Text-based launcher:** open your apps from a list of names instead of icons.
+- **Grouped submenus:** collect related apps under one entry, such as a “Games” menu.
+- **Animations:** hover effects and text that waves as if it were under water.
+- **Auto-hide:** the menu fades away after a few seconds without mouse activity over it and returns when you move over it.
+- **Customization:** change colors, opacity, position, font size and animations.
+- **Presets:** create, switch and delete saved setups.
+- **In-app editor:** add, remove and reorder buttons and menus.
 
-## Contributing
+## Screenshots
 
-Contributions are welcome! Please feel free to submit a pull request or open an issue for any suggestions or improvements.
+![TextTop running on a desktop](docs/screenshot.png)
 
-## License
+| Main settings | Button style | Buttons and menus |
+| :---: | :---: | :---: |
+| ![Main settings](docs/settings-main.png) | ![Style settings](docs/settings-style.png) | ![Button editor](docs/settings-buttons.png) |
 
-This project is licensed under the MIT License. See the LICENSE file for more details.
+## Getting started
+
+You need Python 3 and Git.
+
+```bash
+git clone https://github.com/Frosty359/TextTop.git
+cd TextTop
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+python src/main.py
+```
+
+## Usage
+
+1. Hover over the menu area to reveal your apps, then click one to launch it.
+2. Click a group (for example, **Games**) to open its submenu, and **Back** to return.
+3. Open **Settings** to change the text style, move the text, edit buttons or switch presets.
+
+## How it works
+
+- **Desktop overlay:** a frameless, translucent window that stays beneath other windows. A nearly transparent background lets it still detect the mouse.
+- **Water effect:** each label is converted to a `QPainterPath`, and its points are shifted along a sine wave that a `QTimer` advances.
+- **Auto-hide:** an application-wide event filter restarts a 5-second timer on mouse movement. When it expires, the buttons fade and slide out one after another.
+- **Submenus:** pages in a `QStackedWidget`, built when first opened, then cached, with a history list for **Back**.
+- **Settings:** colors, sizing and animation values are loaded from JSON and applied to the running buttons.
+
+## Code overview
+
+| Path | Contents |
+| --- | --- |
+| `src/main.py` | Application entry point |
+| `src/ui/Buttons/` | Button styles, one package per style |
+| `src/ui/settings/` | Settings screens: buttons, style, layout and presets |
+| `src/ui/utils/` | Shared helpers |
+| `config/` | Configuration files |
+
+## Credits
+
+Wallpapers, game-inspired styles and app names shown here belong to their respective owners. This is a personal, non-commercial project.
