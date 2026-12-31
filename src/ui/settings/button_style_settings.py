@@ -4,8 +4,8 @@ from ui.utils.save_n_load_json import SaveNLoad
 import os
 import json
 
-SETTINGS_FILE = "C:/Users/max03/Downloads/VS Programs/TextTop/config/texttop_settings.json"
-BUTTONS_FOLDER = "C:/Users/max03/Downloads/VS Programs/TextTop/src/ui/Buttons/"
+SETTINGS_FILE = "C:/Users/max03/OneDrive/Documents/VS Programs/TextTop/config/texttop_settings.json"
+BUTTONS_FOLDER = "C:/Users/max03/OneDrive/Documents/VS Programs/TextTop/src/ui/Buttons"
 
 class ButtonStyleSettings(QWidget):
     def __init__(self, parent=None):

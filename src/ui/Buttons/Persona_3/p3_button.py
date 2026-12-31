@@ -4,7 +4,7 @@ from PySide6.QtCore import QPropertyAnimation, QSize, QTimer, QPointF, Qt, QEasi
 from ui.utils.save_n_load_json import SaveNLoad
 import random, math
 
-class P3Button(QPushButton):
+class Button(QPushButton):
     def __init__(self, text, parent, game_menu):
         super().__init__(text, parent)
 

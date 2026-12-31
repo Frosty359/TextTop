@@ -4,7 +4,7 @@ from PySide6.QtGui import QPainter, QColor, QPolygon, QFont, QPainterPath, QTran
 from ui.utils.save_n_load_json import SaveNLoad
 import random
 
-class P3Overlay(QWidget):
+class Overlay(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setAttribute(Qt.WA_TransparentForMouseEvents) # Let mouse events pass through

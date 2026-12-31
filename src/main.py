@@ -11,6 +11,7 @@ if __name__ == "__main__":
 things to add
 
 swap buttons styles
+fix bug when loading large button preset where the button is cut off at bottom
 button widget alignemnt (left, right, center)
 transparency
 

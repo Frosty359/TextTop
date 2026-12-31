@@ -2,14 +2,18 @@ from PySide6.QtWidgets import QWidget, QStackedWidget, QApplication
 from PySide6.QtCore import QTimer, QPoint, QEvent, Qt, QEasingCurve
 from PySide6.QtGui import QFontMetrics, QColor
 from .settings_menu import SettingsMenu
-from .Buttons.Persona_3.p3_button import P3Button
-from .Buttons.Persona_3.p3_overlay import P3Overlay
+from ui.utils.save_n_load_json import SaveNLoad
+from .Buttons.Persona_3.p3_button import Button
+from .Buttons.Persona_3.p3_overlay import Overlay
 import subprocess
 import random
 
 class GameMenu(QWidget):
     def __init__(self):
         super().__init__()
+
+        self.save_n_load = SaveNLoad()
+        self.load_current_button_style()
 
         self.submenus = {}  # Dictionary to store submenus
 
@@ -22,7 +26,7 @@ class GameMenu(QWidget):
         self.initUI()
 
         # Create the triangle overlay
-        self.overlay = P3Overlay(self)
+        self.overlay = Overlay(self)
         self.overlay.show()
 
         #tracks mouse without clicks
@@ -39,6 +43,12 @@ class GameMenu(QWidget):
 
         # Initialize the settings menu
         self.settings_menu = SettingsMenu(self)
+    
+    def load_current_button_style(self):
+        """Loads the current selected preset from the settings."""
+        settings = self.save_n_load.load_settings()
+        current_button = settings.get("current_style", "")
+        print("Current button style:", current_button)
 
     def eventFilter(self, obj, event):
         """Captures global mouse movement events."""
@@ -72,6 +82,7 @@ class GameMenu(QWidget):
         if not self.buttons_hidden: # Prevent redundant calls
             return
 
+        self.stack.setCurrentWidget(self.main_menu)
         delay = 0
         for button in reversed(self.main_menu_buttons):
             original_pos = self.original_positions[button]
@@ -151,7 +162,7 @@ class GameMenu(QWidget):
         
     def create_button(self, label, iteration, action, parent):
         """Creates a TriangleButton, and dynamically positions it"""
-        button = P3Button(label, parent, self)
+        button = Button(label, parent, self)
 
         button.set_dynamic_position(iteration, self.width())
 
@@ -226,8 +237,8 @@ class GameMenu(QWidget):
         self.reposition_buttons(self.main_menu_buttons)
         # Apply color settings to buttons in all submenus
         for menu_key, submenu in self.submenus.items():
-            submenu_buttons = submenu.findChildren(P3Button)
-            for button in submenu.findChildren(P3Button):
+            submenu_buttons = submenu.findChildren(Button)
+            for button in submenu.findChildren(Button):
                 button.load_settings()
             self.reposition_buttons(submenu_buttons)
         
@@ -288,7 +299,7 @@ class GameMenu(QWidget):
         self.create_menu([], self.main_menu)
 
         self.settings_menu = SettingsMenu(self)
-        self.overlay = P3Overlay(self)
+        self.overlay = Overlay(self)
         self.overlay.show()
 
         # Ensure main menu is shown
